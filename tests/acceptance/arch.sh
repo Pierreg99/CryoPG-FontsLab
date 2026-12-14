@@ -17,5 +17,12 @@ pkg=$(find "$work" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)
 test -n "$pkg"
 pacman -U --noconfirm "$pkg"
 cryofont --help
+cryofont-tools --help
+cryofont-generate --help
+cryofont-security --help
+pacman -Q cryopg-fontslab
 pacman -R --noconfirm cryopg-fontslab
-! command -v cryofont
+if command -v cryofont >/dev/null 2>&1 || pacman -Q cryopg-fontslab >/dev/null 2>&1; then
+  echo 'Toolkit remains installed' >&2; exit 1
+fi
+echo 'Arch package build, install, CLI smoke and removal passed'
