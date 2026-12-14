@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +38,7 @@ jobs:
         run: bash tests/acceptance/deb.sh
   msi-rollback:
     needs: browser
+    if: ${{ always() && !cancelled() }}
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
