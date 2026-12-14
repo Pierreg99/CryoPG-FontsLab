@@ -1,8 +1,8 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/arch-removal-fix-v07']
-    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'installers/freebsd/**']
+    branches: ['astra/freebsd-recovery-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'tests/acceptance/freebsd-env.sh', 'installers/freebsd/**']
   workflow_dispatch:
     inputs:
       target:
@@ -88,5 +88,5 @@ jobs:
       - uses: vmactions/freebsd-vm@v1
         with:
           usesh: true
-          prepare: pkg install -y python3 py311-fonttools
-          run: python3 tests/acceptance/freebsd.py
+          prepare: pkg update
+          run: sh tests/acceptance/freebsd-env.sh
