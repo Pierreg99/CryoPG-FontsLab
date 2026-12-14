@@ -107,3 +107,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 
 ## v0.3 partial work (not accepted)
 18/19 Windows MSI and EXE toolkit recipes; 28 Arch recipe with checksum placeholder; 29 Nix candidate present, Alpine pending; 30 FreeBSD package recipe, tests pending; 44 Android app project; 60 pixel SVG sketcher present, outline/font editing pending; 68 subsetting source; 88 timed subprocess present, OS sandbox pending. Existing phase states preserved until review. See evidence ledger for verified baseline only.
+
+## v0.4 work and evidence
+18/19: prior Windows native build job passed and combined artifact exists, individual file inspection unavailable. 44: Android source present, prior build failed on missing sdkmanager; SDK setup correction pending new CI. 60: vector command editing plus TTF generator source; 87: Python SBOM workflow, hash-pinned lock open; 88: Docker isolation candidate, cross-platform sandbox open. Phase states unchanged pending acceptance. See evidence-v04.md.

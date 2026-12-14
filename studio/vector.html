@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CryoPG Vector Glyph Designer</title><link rel="stylesheet" href="style.css"><main>
+<h1>VECTOR / GLYPH DESIGNER</h1><p>Original outlines only. Font units: x right, y up, baseline y=0, 1000 UPM. Add M/L/Q/C/Z commands using integer coordinates.</p>
+<label>Family <input id="family" value="Cryo Original" maxlength="48"></label>
+<label>Glyph Unicode (decimal) <input id="code" type="number" min="32" max="1114111" value="65"></label>
+<label>Advance <input id="advance" type="number" min="1" max="2048" value="800"></label>
+<button id="new">New glyph</button> <button id="save">Save glyph</button>
+<label>Saved glyphs <select id="glyphs"></select></label><button id="load">Load saved glyph</button>
+<label>Operation <select id="op"><option>M</option><option>L</option><option>Q</option><option>C</option><option>Z</option></select></label>
+<label>Coordinates (space separated; control points first)<input id="points" placeholder="100 100"></label>
+<button id="append">Append</button> <button id="undo">Undo last</button>
+<label>Editable path JSON <textarea id="commands" rows="8">[["M",100,0],["L",400,700],["Q",450,800,500,700],["L",750,0],["Z"]]</textarea></label>
+<button id="preview">Preview path</button> <button id="export">Export font project JSON</button>
+<p id="status" role="status"></p>
+<svg id="canvas" viewBox="-100 -1000 1300 1300" width="100%" aria-label="Vector glyph preview" role="img"><path d="M-100 0H1200" stroke="#64748b"/><g transform="scale(1,-1)"><path id="shape" fill="#67e8f9" fill-opacity=".4" stroke="#67e8f9" stroke-width="4"/><g id="handles" fill="#fbbf24"/></g></svg>
+<p>Export JSON and use cryofont-generate project.json original.ttf --confirm-original. This editor supports command/coordinate editing, not drag handles or kerning.</p><a href="glyph.html">Pixel sketcher</a> · <a href="index.html">Font Studio</a>
+</main><script src="vector.js"></script></html>

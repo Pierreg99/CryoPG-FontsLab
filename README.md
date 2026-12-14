@@ -43,3 +43,6 @@ Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is
 [Windows EXE/MSI](installers/windows/) · [Android APK](android/README.md) · [Glyph Sketcher](studio/glyph.html) · [Security gates](docs/security.md) · [Evidence](docs/evidence-v03.md)
 
 `cryofont-security audit MyFont.ttf` runs metadata in a bounded subprocess (not a sandbox). `cryofont-security subset MyFont.ttf Subset.ttf --text ABC --confirm-license` exports a licensed SFNT subset. Windows packages install the CLI toolkit; Android APK provides local preview, not system fonts. No signed release or device acceptance claimed.
+
+## v0.4 vector fonts and security
+[Vector Designer](studio/vector.html) · [TTF generator and isolation guide](docs/vector-and-isolation.md) · [Evidence](docs/evidence-v04.md). Original TTF generation, cubic-to-quadratic approximation, optional restricted Linux Docker parser, CI-generated Python SBOM. New build and runtime acceptance pending.

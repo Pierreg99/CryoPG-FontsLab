@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cryopg-fontslab"
-version = "0.3.0"
+version = "0.4.0"
 description = "Local font engineering toolkit"
 requires-python = ">=3.10"
 dependencies = ["fonttools[woff]>=4.55,<5"]
@@ -13,6 +13,7 @@ dependencies = ["fonttools[woff]>=4.55,<5"]
 cryofont = "fontslab:main"
 cryofont-tools = "fontslab_sdk:main"
 cryofont-security = "fontslab_security:main"
+cryofont-generate = "fontslab_generator:main"
 
 [tool.setuptools]
-py-modules = ["fontslab", "fontslab_sdk", "fontslab_security"]
+py-modules = ["fontslab", "fontslab_sdk", "fontslab_security", "fontslab_generator"]

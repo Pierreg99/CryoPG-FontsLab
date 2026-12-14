@@ -18,6 +18,13 @@ jobs:
           dotnet-version: '8.0.x'
       - run: dotnet tool install --global wix --version 5.0.2
       - run: ./installers/windows/build.ps1
+      - name: Verify native candidate files
+        shell: pwsh
+        run: |
+          foreach ($file in @('dist/cryofont.exe','dist/FontsLab-x64.msi')) {
+            if (!(Test-Path $file) -or (Get-Item $file).Length -eq 0) { throw "Missing $file" }
+            Get-FileHash $file -Algorithm SHA256
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-unsigned-candidates
@@ -36,8 +43,17 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: android-actions/setup-android@v4
+      - run: sdkmanager --version
       - run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
       - run: gradle -p android :app:assembleDebug --no-daemon
+      - name: Verify APK structure and debug signature
+        run: |
+          apk=android/app/build/outputs/apk/debug/app-debug.apk
+          test -s "$apk"
+          unzip -t "$apk"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose "$apk"
+          sha256sum "$apk"
       - uses: actions/upload-artifact@v4
         with:
           name: android-debug-candidate
