@@ -1,5 +1,5 @@
 pkgname=cryopg-fontslab
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=1
 pkgdesc='Local font engineering toolkit'
 arch=('any')

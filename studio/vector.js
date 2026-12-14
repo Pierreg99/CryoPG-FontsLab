@@ -3,6 +3,9 @@ const el=id=>document.getElementById(id);
 const arity={M:2,L:2,Q:4,C:6,Z:0};
 const records=new Map();
 let pairs=[], drag=null, importRevision=0;
+const undoStack=[],redoStack=[];
+function remember(before){undoStack.push(JSON.stringify(before));if(undoStack.length>40)undoStack.shift();redoStack.length=0;}
+function clearHistory(){undoStack.length=redoStack.length=0;}
 const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const scalar=v=>integer(v,32,0x10ffff)&&!(v>=0xd800&&v<=0xdfff);
 const familyOK=v=>typeof v==="string"&&/^[A-Za-z0-9 -]{1,48}$/.test(v)&&/[A-Za-z0-9]/.test(v);
@@ -20,12 +23,7 @@ function validate(cmds,closed=false){
  return cmds;
 }
 const read=()=>validate(JSON.parse(el("commands").value));
-let past=[],future=[];
-function update(cmds,record=true){
- if(record){const before=read();if(JSON.stringify(before)!==JSON.stringify(cmds)){past.push(before);if(past.length>50)past.shift();future=[];}}
- el("commands").value=JSON.stringify(cmds,null,2);preview();
-}
-function resetHistory(){past=[];future=[];}
+function update(cmds,record=true){validate(cmds);if(record){const before=read();if(JSON.stringify(before)!==JSON.stringify(cmds))remember(before);}el("commands").value=JSON.stringify(cmds,null,2);preview();}
 function preview(){
  const cmds=read();
  el("shape").setAttribute("d",cmds.map(c=>c.join(" ")).join(" "));
@@ -60,9 +58,9 @@ canvas.addEventListener("pointermove",event=>{
  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
  const cmds=read();cmds[drag.j][drag.i]=clamp(point.x);cmds[drag.j][drag.i+1]=clamp(point.y);update(cmds,false);
 });
-canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId){if(JSON.stringify(drag.before)!==JSON.stringify(read())){past.push(drag.before);if(past.length>50)past.shift();future=[];}drag=null;}});
+canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId){if(JSON.stringify(drag.before)!==JSON.stringify(read()))remember(drag.before);drag=null;}});
 canvas.addEventListener("pointercancel",event=>{if(drag?.id===event.pointerId){const before=drag.before;drag=null;update(before,false);}});
-canvas.addEventListener("lostpointercapture",()=>{drag=null;});
+canvas.addEventListener("lostpointercapture",()=>{if(drag){if(JSON.stringify(drag.before)!==JSON.stringify(read()))remember(drag.before);drag=null;}});
 function action(fn){return ()=>{try{fn();el("status").textContent="OK";}catch(e){el("status").textContent=e.message;}};}
 function sync(){
  el("glyphs").replaceChildren();
@@ -78,15 +76,18 @@ function checkPairs(list,glyphs){
  const seen=new Set();
  return list.map(p=>{if(!p||!glyphs.has(p.left)||!glyphs.has(p.right)||!integer(p.value,-2048,2048))throw Error("Invalid kerning pair");const k=p.left+":"+p.right;if(seen.has(k))throw Error("Duplicate kerning pair");seen.add(k);return {left:p.left,right:p.right,value:p.value};});
 }
-function loadGlyph(g){el("code").value=g.codepoint;el("advance").value=g.advance;resetHistory();update(g.commands,false);}
+function loadGlyph(g){el("code").value=g.codepoint;el("advance").value=g.advance;update(g.commands,false);clearHistory();}
 function project(){
  const family=el("family").value;
  if(!familyOK(family)||!records.size)throw Error("Valid family and at least one saved glyph required");
  return {family,glyphs:[...records.values()],kerning:pairs};
 }
 el("append").onclick=action(()=>{const cmds=read(),op=el("op").value,raw=el("points").value.trim(),vals=raw?raw.split(/\s+/).map(Number):[];const next=[...cmds,[op,...vals]];validate(next);update(next);});
-el("undo").onclick=action(()=>{if(!past.length)throw Error("No path history");future.push(read());update(past.pop(),false);});
-el("redo").onclick=action(()=>{if(!future.length)throw Error("No redo history");past.push(read());update(future.pop(),false);});
+el("undo").onclick=action(()=>{if(!undoStack.length)throw Error("Nothing to undo");redoStack.push(JSON.stringify(read()));update(JSON.parse(undoStack.pop()),false);});
+el("redo").onclick=action(()=>{if(!redoStack.length)throw Error("Nothing to redo");undoStack.push(JSON.stringify(read()));update(JSON.parse(redoStack.pop()),false);});
+let beforeText=null;
+el("commands").addEventListener("focus",()=>{try{beforeText=read();}catch(e){beforeText=null;}});
+el("commands").addEventListener("change",()=>{try{const next=read();if(beforeText&&JSON.stringify(beforeText)!==JSON.stringify(next))remember(beforeText);preview();}catch(e){el("status").textContent=e.message;}beforeText=null;});
 el("preview").onclick=action(preview);
 el("new").onclick=action(()=>update([]));
 el("save").onclick=action(()=>{const g=checkRecord({codepoint:Number(el("code").value),advance:Number(el("advance").value),commands:read()});if(!records.has(g.codepoint)&&records.size>=256)throw Error("256 glyph limit");records.set(g.codepoint,g);sync();el("glyphs").value=g.codepoint;});
@@ -94,25 +95,27 @@ el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));i
 el("delete").onclick=action(()=>{const n=Number(el("glyphs").value);if(!records.delete(n))throw Error("No saved glyph");pairs=pairs.filter(p=>p.left!==n&&p.right!==n);sync();});
 el("kernSave").onclick=action(()=>{const p={left:Number(el("left").value),right:Number(el("right").value),value:Number(el("kern").value)};if(!records.has(p.left)||!records.has(p.right)||!integer(p.value,-2048,2048))throw Error("Save both glyphs and enter valid adjustment");const next=pairs.filter(q=>q.left!==p.left||q.right!==p.right);if(p.value!==0)next.push(p);pairs=checkPairs(next,records);sync();});
 el("export").onclick=action(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(project(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="font-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-function restoreProject(p){
+function applyProject(p){
  if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
- const next=new Map();
- for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
+ const next=new Map();for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
  const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
- records.clear();for(const [n,g] of next)records.set(n,g);
- pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);
+ records.clear();for(const [n,g] of next)records.set(n,g);pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);
 }
-const key="cryopg.fontslab.project.v1";
-el("persist").onclick=action(()=>{const data=JSON.stringify(project());if(data.length>2*1024*1024)throw Error("Local project exceeds 2 MiB");localStorage.setItem(key,data);});
-el("restore").onclick=action(()=>{const data=localStorage.getItem(key);if(!data||data.length>2*1024*1024)throw Error("No valid local project");restoreProject(JSON.parse(data));});
-el("forget").onclick=action(()=>localStorage.removeItem(key));
+function slotKey(){const slot=el("slot").value;if(!/^[A-Za-z0-9_-]{1,48}$/.test(slot))throw Error("Invalid slot name");return "cryofont.project.v1."+slot;}
+el("localSave").onclick=action(()=>{const raw=JSON.stringify(project());if(new TextEncoder().encode(raw).length>4*1024*1024)throw Error("Project exceeds 4 MiB");localStorage.setItem(slotKey(),raw);});
+el("localLoad").onclick=action(()=>{const raw=localStorage.getItem(slotKey());if(raw===null)throw Error("No saved project");if(new TextEncoder().encode(raw).length>4*1024*1024)throw Error("Project exceeds 4 MiB");++importRevision;applyProject(JSON.parse(raw));});
+el("localDelete").onclick=action(()=>localStorage.removeItem(slotKey()));
+const legacyKey="cryopg.fontslab.project.v1";
+el("persist").onclick=action(()=>{const raw=JSON.stringify(project());if(raw.length>2*1024*1024)throw Error("Local project exceeds 2 MiB");localStorage.setItem(legacyKey,raw);});
+el("restore").onclick=action(()=>{const raw=localStorage.getItem(legacyKey);if(!raw||raw.length>2*1024*1024)throw Error("No valid local project");++importRevision;applyProject(JSON.parse(raw));});
+el("forget").onclick=action(()=>localStorage.removeItem(legacyKey));
 el("import").addEventListener("change",async()=>{
  const revision=++importRevision,file=el("import").files[0];if(!file)return;
  try{
   if(file.size>4*1024*1024)throw Error("Project exceeds 4 MiB");
   const p=JSON.parse(await file.text());
   if(revision!==importRevision)return;
-  restoreProject(p);el("status").textContent="Project imported";
+  applyProject(p);el("status").textContent="Project imported";
  }catch(e){if(revision===importRevision)el("status").textContent=e.message;}
  finally{if(revision===importRevision)el("import").value="";}
 });

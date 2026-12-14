@@ -4,12 +4,12 @@
 <link rel="stylesheet" href="style.css">
 <main><header><img src="../assets/logo.svg" alt="" width="58"><div><h1>CRYO / FONT STUDIO</h1><p>Local specimen lab · no uploads</p></div></header>
 <section class="controls"><label>Trusted local font / Schriftdatei <input type="file" id="file" accept=".ttf,.otf,.woff,.woff2"></label>
-<label>Comparison font / Vergleichsschrift <input type="file" id="fileB" accept=".ttf,.otf,.woff,.woff2"></label><p id="statusB" role="status">Choose comparison font.</p><h2>Variable axes A / B (TTF/OTF)</h2><div id="axesA"></div><div id="axesB"></div><label>Sample text / Beispieltext <textarea id="sample" rows="3">CryoPG — Typography 0123456789
+<label>Sample text / Beispieltext <textarea id="sample" rows="3">CryoPG — Typography 0123456789
 Grüße · Ελληνικά · 日本語 · العربية</textarea></label>
 <label>Size / Größe <input id="size" type="range" min="12" max="120" value="48"><output id="sizeValue">48 px</output></label>
 <label>Weight / Gewicht <input id="weight" type="range" min="100" max="900" step="100" value="400"></label>
 <label>Direction / Richtung <select id="dir"><option value="auto">Auto</option><option value="ltr">LTR</option><option value="rtl">RTL</option></select></label>
-<button id="reset">Reset / Zurücksetzen</button><p id="status" role="status">Choose a trusted font. No license verification is performed.</p></section>
-<section class="preview"><h2>SPECIMEN / VORSCHAU</h2><h3>A</h3><div id="preview" dir="auto"></div><h3>B</h3><div id="previewB" dir="auto"></div></section>
+<fieldset><legend>Font A — variable axes</legend><div id="axesA"></div></fieldset><label>Font B / Vergleich <input type="file" id="fileB" accept=".ttf,.otf,.woff,.woff2"></label><p id="statusB" role="status">Choose comparison font</p><fieldset><legend>Font B — variable axes</legend><div id="axesB"></div></fieldset><button id="reset">Reset / Zurücksetzen</button><p id="status" role="status">Choose a trusted font. No license verification is performed.</p></section>
+<section class="preview"><h2>SPECIMEN / VORSCHAU</h2><h3>Font A</h3><div id="preview" dir="auto"></div><h3>Font B</h3><div id="previewB" dir="auto"></div></section>
 <p><a href="glyph.html">Glyph Sketcher / Glyphen-Skizze</a></p><p>Browser rendering may use fallback glyphs. Weight controls are meaningful only when the font supports them.</p></main>
 <script src="axes.js"></script><script src="studio.js"></script></html>

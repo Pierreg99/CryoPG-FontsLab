@@ -1,3 +1,12 @@
 # v0.6 evidence / Nachweise
+PR #5 c7ca5e861b09f85a0360056cc3cff3518dfcafe3: push/PR desktop jobs Ubuntu and Windows passed, both macOS jobs 152080156613 and 152080239359 queued without steps; both supply-chain workflows passed. Eight successful jobs, two queued. PR #5 merged externally into 35bca1f13791f9da8ad63eaa604d9ef9d4d35738. Studio workflow 454312759 and native manual workflow 454316282 are active but no runs returned for PR #5 or its merge commit. The connector has no dispatch or runner-management operation. Exact root cause of missing PR workflow and macOS runner queue remains unknown.
+New push trigger and sequential MSI acceptance candidate; variable SFNT axes, font comparison, path undo/redo and explicit local project slots. New runtime acceptance requires exact-commit evidence. No manual target or physical device accepted on the basis of source alone.
+
+First v0.6 commit 170132567002d961396ae1ef25466ed80b2f82a3: studio push run 49414327911 started; browser job 152097760986 failed before browser test execution, with log `Playwright does not support chromium on ubuntu26.04-x64`. MSI was skipped because of dependency. Correction: pin browser runner ubuntu-24.04 and allow MSI after browser completion even when browser fails (except cancellation). New results pending.
+
+## Parallel main work (historical snapshot)
 Baseline PR #5 c7ca5e861b09f85a0360056cc3cff3518dfcafe3: 8 successful reported jobs, 2 macOS jobs queued (152080156613 and 152080239359), no reported studio or manual acceptance run for that SHA. Workflow definitions studio-acceptance.yml (454312759) and platform-acceptance.yml (454316282) active; reason for missing run unknown, per-workflow run-list endpoint unavailable through connector. PR #5 merged externally into 35bca1f13791f9da8ad63eaa604d9ef9d4d35738.
 New browser tests are included in the existing Ubuntu CI PR job. MSI toolkit install/remove and Android emulator tests are included in native build workflow. All new acceptance pending exact-SHA evidence. Arch/Nix/Alpine/FreeBSD remain individual manual candidates; no workflow-dispatch action available through connector. No actual release or physical device acceptance.
+
+## Merge reconciliation
+Preserve parallel main native Android/MSI coverage, stricter fvar validation, additional comparison test and legacy default project storage alongside named slots. Consolidate Chromium runs on Ubuntu 24.04 in studio-acceptance.yml, including both branches' browser tests. Prior test results do not certify the merge commit.

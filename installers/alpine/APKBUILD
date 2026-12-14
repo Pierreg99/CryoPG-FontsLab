@@ -1,6 +1,6 @@
 # Local CI-only toolkit package recipe. Distribution license still unresolved.
 pkgname=cryopg-fontslab
-pkgver=0.5.0
+pkgver=0.6.0
 pkgrel=0
 pkgdesc="Local font engineering toolkit"
 url="https://github.com/Pierreg99/CryoPG-FontsLab"

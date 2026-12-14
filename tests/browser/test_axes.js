@@ -1,0 +1,11 @@
+"use strict";
+const assert=require("node:assert/strict");
+const {readAxes}=require("../../studio/axes.js");
+const b=new ArrayBuffer(64),d=new DataView(b);
+d.setUint32(0,0x00010000);d.setUint16(4,1);d.setUint32(12,0x66766172);d.setUint32(20,28);d.setUint32(24,36);
+d.setUint16(28,1);d.setUint16(32,16);d.setUint16(36,1);d.setUint16(38,20);
+d.setUint32(44,0x77676874);d.setInt32(48,100*65536);d.setInt32(52,400*65536);d.setInt32(56,900*65536);
+assert.deepEqual(readAxes(b),[{tag:"wght",min:100,def:400,max:900}]);
+d.setUint32(24,999);assert.throws(()=>readAxes(b),/bounds/);
+assert.deepEqual(readAxes(new ArrayBuffer(4)),[]);
+console.log("SFNT variable axis and invalid bounds tests passed");

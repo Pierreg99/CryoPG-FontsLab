@@ -16,7 +16,7 @@ function readAxes(buffer){
   }
  }
  if(offset<0)return [];
- if(length<16||offset<12+16*count||offset+length>v.byteLength||v.getUint16(offset)!==1)throw Error("Invalid fvar header");
+ if(length<16||offset<12+16*count||offset+length>v.byteLength||v.getUint16(offset)!==1)throw Error("Invalid fvar bounds/header");
  const start=v.getUint16(offset+4),n=v.getUint16(offset+8),stride=v.getUint16(offset+10);
  if(start<16||n>64||stride<20||start+n*stride>length)throw Error("Invalid fvar records");
  const axes=[],tags=new Set();
