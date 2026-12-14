@@ -5,3 +5,18 @@ New work: WOFF2 axis manifest from actual fontTools fvar metadata, SHA-256 match
 
 ## Verified PR #9 follow-up
 Commit 90f96c1e8785d7638a5a4249bd8de93ae8055f0e: Android API 35 job 152107717033 passed Gradle build, emulator installation, activity launch and uninstall; transient adb startup errors recovered. MSI job 152108153690 passed installation, CLI smoke and uninstall. Browser 152107717410 passed WOFF2 sidecar and project history; Linux 152107717408 passed font and DEB install/discovery/removal. macOS remained queued. PR #9 merged externally into 30d1b5d3cb77d654dd958a4f95c15efa0e9db472. Arch is the next individual acceptance target; Nix, Alpine and FreeBSD are not yet executed.
+
+## Arch first run and removal-check correction
+PR #10 commit 663897df7b8d93ed987797b2db5e2da93756929a, run 49417701913, job 152109539542: makepkg successfully built 0.6.0-1; pacman installed it, all four CLI help commands succeeded, and pacman reported removal. Final combined command-discovery/package-database assertion failed with 'Toolkit remains installed'. Exact failed predicate was not logged. Correction clears Bash command hash and separately asserts package database absence, removal of each captured executable and fresh PATH lookup. The shell cache is a hypothesis, not a proven root cause. Arch remains failed until the corrected run succeeds. Nix and further targets remain unexecuted. PR #10 merged externally into bfb18f62a87c4822d10f10215ba0646c9694b84b.
+
+## Arch corrected acceptance and next stage
+PR #11 head a4a5c082beb65c0a8a49540151959d749d4a8912, run 49418366592, job 152111878096 SUCCESS: source checksum, package build, pacman installation, four CLI commands, package ownership and post-removal absence confirmed. The log contains a non-fatal libfakeroot payload warning; package build and checks continued successfully. Local Bash reproduction confirmed command -v can return a cached deleted executable until hash -r; original combined assertion did not isolate the cause. Next stage: Nix package build and isolated profile install/removal on a Linux CI runner, not native NixOS OS acceptance. Alpine/FreeBSD not run; package version still 0.6.0.
+
+## Nix acceptance
+PR #11 head c1d306e7597935cb8647a577c9d8663edda8a175, run 49418554200, job 152112551231 SUCCESS. Nix build ran 12 unit tests (11 passed, DEB-specific test skipped because dpkg-deb unavailable), installed 0.6.0 in an isolated profile, ran four CLI help commands, uninstalled and verified profile absence. This is Linux-hosted Nix packaging, not native NixOS kernel acceptance. Next push stages Alpine only; FreeBSD remains pending.
+
+## Alpine initial failure
+Commit 943418775f861ca95de1a6deab184cefb4bb34f5 run 49418929746 job 152113879222 FAILED. Python wheel and Alpine 0.6.0-r0 APK built, but repository indexing reported UNTRUSTED signature. Installation/removal was not reached. The public ephemeral builder key was copied into the container trust store after abuild, too late for index validation. Correction installs the public test key before abuild; signature verification stays enabled. FreeBSD remains gated.
+
+## Alpine corrected acceptance
+Commit de3090533b863af1db4299dbaf4f2bec4356ba9d run 49419037376 job 152114255650 SUCCESS: signed local APK build and indexing, installation, four CLI ownership and smoke checks, package purge and executable absence. Public test key trusted only inside disposable container; no signature bypass. Next stage FreeBSD only. Version remains 0.6.0 pending acceptance.

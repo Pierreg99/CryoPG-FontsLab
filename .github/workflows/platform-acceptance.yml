@@ -1,8 +1,8 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/arch-acceptance-v07']
-    paths: ['.github/workflows/platform-acceptance.yml']
+    branches: ['astra/arch-removal-fix-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'installers/freebsd/**']
   workflow_dispatch:
     inputs:
       target:
@@ -56,7 +56,7 @@ jobs:
           target: default
           script: bash tests/acceptance/android.sh
   arch:
-    if: github.event_name == 'push' || inputs.target == 'arch'
+    if: inputs.target == 'arch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -78,10 +78,9 @@ jobs:
       - uses: cachix/install-nix-action@v31
         with:
           nix_path: nixpkgs=channel:nixos-25.05
-      - run: nix-build installers/nix/default.nix
-      - run: ./result/bin/cryofont --help
+      - run: bash tests/acceptance/nix.sh
   freebsd:
-    if: inputs.target == 'freebsd'
+    if: github.event_name == 'push' || inputs.target == 'freebsd'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
