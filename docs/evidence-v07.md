@@ -14,3 +14,6 @@ PR #11 head a4a5c082beb65c0a8a49540151959d749d4a8912, run 49418366592, job 15211
 
 ## Nix acceptance
 PR #11 head c1d306e7597935cb8647a577c9d8663edda8a175, run 49418554200, job 152112551231 SUCCESS. Nix build ran 12 unit tests (11 passed, DEB-specific test skipped because dpkg-deb unavailable), installed 0.6.0 in an isolated profile, ran four CLI help commands, uninstalled and verified profile absence. This is Linux-hosted Nix packaging, not native NixOS kernel acceptance. Next push stages Alpine only; FreeBSD remains pending.
+
+## Alpine initial failure
+Commit 943418775f861ca95de1a6deab184cefb4bb34f5 run 49418929746 job 152113879222 FAILED. Python wheel and Alpine 0.6.0-r0 APK built, but repository indexing reported UNTRUSTED signature. Installation/removal was not reached. The public ephemeral builder key was copied into the container trust store after abuild, too late for index validation. Correction installs the public test key before abuild; signature verification stays enabled. FreeBSD remains gated.

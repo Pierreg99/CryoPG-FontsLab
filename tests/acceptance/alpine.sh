@@ -12,8 +12,11 @@ cd "$work"
 tar czf cryopg-fontslab-0.6.0.tar.gz cryopg-fontslab-0.6.0
 cp /source/installers/alpine/APKBUILD .
 chown -R builder:builder "$work"
-su builder -c "cd '$work' && abuild-keygen -an && abuild checksum && abuild -r"
+su builder -c "cd '$work' && abuild-keygen -an"
+# Trust only the freshly generated public test key in this disposable container.
+# The repository index is verified during abuild, so trust must precede the build.
 cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
+su builder -c "cd '$work' && abuild checksum && abuild -r"
 pkg=$(find /home/builder/packages -name 'cryopg-fontslab-*.apk' | head -n 1)
 test -n "$pkg"
 apk add "$pkg"
