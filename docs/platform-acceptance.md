@@ -7,3 +7,6 @@
 
 ## v0.6 routing
 Chromium checks also run in existing Ubuntu PR CI; MSI install/remove and Android emulator smoke run in existing native build workflow. Manual platform jobs remain for Arch, Nix, Alpine and FreeBSD. This is test routing, not evidence of success.
+
+## Sequential native wave
+Android API 35 emulator acceptance passed on PR #9 head 90f96c1. The next push-triggered target is Arch only; manual dispatch remains available for other targets. The Arch test builds a package with a locally generated source checksum, installs it inside a disposable container, checks the four CLI entrypoints and removes the package. This is not a signed public package release.
