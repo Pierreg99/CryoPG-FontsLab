@@ -1,3 +1,5 @@
 # v0.6 evidence / Nachweise
 PR #5 c7ca5e861b09f85a0360056cc3cff3518dfcafe3: eight reported jobs successful (Ubuntu, Windows, SBOM, parser-container each twice). macOS jobs 152080156613 and 152080239359 queued, no steps. Studio and platform workflows registered active (454312759, 454316282), but no execution returned for this SHA. Connector lacks workflow dispatch. Root cause of queue/no run not proven. PR #5 merged during preparation.
 New SHA: source-only until verified. Primary CI includes Chromium and Linux acceptance on Ubuntu; native Windows build includes MSI install/remove smoke. Manual heavier targets remain individually dispatchable. No device or release claims.
+
+Commit 4a1a357b0c1e8eef2a64ce8e42c23df6bbc76610: separate Studio workflow 49410688512 started. Browser job 152084816163 failed before executing tests: Playwright reports unsupported Ubuntu 26.04. Pin both browser runners to Ubuntu 24.04; retry evidence required. This is a runner compatibility correction, not a passed browser test.
