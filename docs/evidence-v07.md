@@ -23,3 +23,9 @@ Commit de3090533b863af1db4299dbaf4f2bec4356ba9d run 49419037376 job 152114255650
 
 ## FreeBSD environment recovery
 PR #11 head 7b8ae42ab9463ea1cb1139543b713f9b5407ea7c, run 49419156125 job 152114660188 FAILED: FreeBSD 15.2 VM booted, source synchronized, repository catalogue refreshed; preparation failed because py311-fonttools was unavailable. No native PKG test ran. PR #11 merged externally into edc36c959058924fc24c88db0ddcc22c8bc8ad1a. Next candidate resolves the actual repository Python-flavored fontTools package, installs it, explicitly uses its matching interpreter and checks import before executing the existing package acceptance. No successful FreeBSD acceptance or v0.7.0 release yet.
+
+## FreeBSD verified and version alignment candidate
+PR #12 head e81ae9aaacec21562a4582a7839b8f1fb9737a07 run 49420766643 job 152120274588 SUCCESS: FreeBSD 15.2, py312-fonttools 4.68.0, Python 3.12.16; generated font PKG build/install/content/purge passed. PR #12 merged externally into b23a2a1c0e15905d70703bfaaa1f9fdc2ffeaf3f. Toolkit version candidate 0.7.0 now aligned across Python, Arch, Alpine, Nix, Windows MSI and Android (versionCode 7). Generated individual font packages retain independent version 1.0; this is intentional, not toolkit version. New builds require exact-SHA evidence; Arch first, subsequent package gates sequential. No release or merge approval implied.
+
+## Candidate 0.7.0 first revalidation
+PR #13 head 476186fac6c1c7b4e6a8f6b8592cfa7d765f70e4: Ubuntu CI job 152126981367 success, 13 tests including toolkit version alignment and actual Python wheel 0.7.0 build. Arch run 49422705358 job 152126982233 SUCCESS: 0.7.0-1 source SHA check, build, install, four CLI ownership/help checks and package/executable removal. Next exclusive native target Nix. Remaining 0.7.0 native builds, full release/security/device gates and approval are pending. Historical FreeBSD font package remains independently versioned.

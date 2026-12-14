@@ -58,3 +58,6 @@ Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is
 
 ## v0.7 work wave — WOFF2 & project history
 [Studio](studio/index.html) · [Guide](docs/studio-v06.md) · [Evidence](docs/evidence-v07.md). Local hash-bound WOFF2 axis manifest and unified project history. Android acceptance is staged first; other native targets remain manual. Package version remains 0.6.0 pending alignment.
+
+## Toolkit v0.7.0 candidate
+Python, Arch, Alpine, Nix, MSI and Android version metadata aligned. All historical native gates documented; fresh candidate builds are pending sequential acceptance. Generated font packages have independent versions. [Evidence](docs/evidence-v07.md) · [Autonomous delivery](docs/autonomous-delivery.md).

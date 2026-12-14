@@ -1,8 +1,8 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/freebsd-recovery-v07']
-    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'tests/acceptance/freebsd-env.sh', 'installers/freebsd/**']
+    branches: ['astra/version-alignment-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'installers/nix/**', 'tests/acceptance/nix.sh', 'pyproject.toml']
   workflow_dispatch:
     inputs:
       target:
@@ -70,7 +70,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/source:ro" alpine:3.21 sh /source/tests/acceptance/alpine.sh
   nix:
-    if: inputs.target == 'nix'
+    if: github.event_name == 'push' || inputs.target == 'nix'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,7 +80,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-25.05
       - run: bash tests/acceptance/nix.sh
   freebsd:
-    if: github.event_name == 'push' || inputs.target == 'freebsd'
+    if: inputs.target == 'freebsd'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

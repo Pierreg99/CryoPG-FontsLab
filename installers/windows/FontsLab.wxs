@@ -1,5 +1,5 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
-  <Package Name="CryoPG FontsLab" Manufacturer="CryoPG" Version="0.3.0" UpgradeCode="D7CD7ABC-599B-4A04-BCE7-961CDFF5B462" Scope="perUser">
+  <Package Name="CryoPG FontsLab" Manufacturer="CryoPG" Version="0.7.0" UpgradeCode="D7CD7ABC-599B-4A04-BCE7-961CDFF5B462" Scope="perUser">
     <MajorUpgrade DowngradeErrorMessage="A newer FontsLab is already installed." />
     <MediaTemplate EmbedCab="yes" />
     <StandardDirectory Id="LocalAppDataFolder"><Directory Id="INSTALLFOLDER" Name="CryoPG FontsLab">
