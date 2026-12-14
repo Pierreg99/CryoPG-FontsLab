@@ -20,7 +20,12 @@ function validate(cmds,closed=false){
  return cmds;
 }
 const read=()=>validate(JSON.parse(el("commands").value));
-function update(cmds){el("commands").value=JSON.stringify(cmds,null,2);preview();}
+let past=[],future=[];
+function update(cmds,record=true){
+ if(record){const before=read();if(JSON.stringify(before)!==JSON.stringify(cmds)){past.push(before);if(past.length>50)past.shift();future=[];}}
+ el("commands").value=JSON.stringify(cmds,null,2);preview();
+}
+function resetHistory(){past=[];future=[];}
 function preview(){
  const cmds=read();
  el("shape").setAttribute("d",cmds.map(c=>c.join(" ")).join(" "));
@@ -53,10 +58,10 @@ canvas.addEventListener("pointermove",event=>{
  if(!drag||drag.id!==event.pointerId)return;
  const matrix=el("handles").getScreenCTM();if(!matrix)return;
  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
- const cmds=read();cmds[drag.j][drag.i]=clamp(point.x);cmds[drag.j][drag.i+1]=clamp(point.y);update(cmds);
+ const cmds=read();cmds[drag.j][drag.i]=clamp(point.x);cmds[drag.j][drag.i+1]=clamp(point.y);update(cmds,false);
 });
-canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId)drag=null;});
-canvas.addEventListener("pointercancel",event=>{if(drag?.id===event.pointerId){const before=drag.before;drag=null;update(before);}});
+canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId){if(JSON.stringify(drag.before)!==JSON.stringify(read())){past.push(drag.before);if(past.length>50)past.shift();future=[];}drag=null;}});
+canvas.addEventListener("pointercancel",event=>{if(drag?.id===event.pointerId){const before=drag.before;drag=null;update(before,false);}});
 canvas.addEventListener("lostpointercapture",()=>{drag=null;});
 function action(fn){return ()=>{try{fn();el("status").textContent="OK";}catch(e){el("status").textContent=e.message;}};}
 function sync(){
@@ -73,14 +78,15 @@ function checkPairs(list,glyphs){
  const seen=new Set();
  return list.map(p=>{if(!p||!glyphs.has(p.left)||!glyphs.has(p.right)||!integer(p.value,-2048,2048))throw Error("Invalid kerning pair");const k=p.left+":"+p.right;if(seen.has(k))throw Error("Duplicate kerning pair");seen.add(k);return {left:p.left,right:p.right,value:p.value};});
 }
-function loadGlyph(g){el("code").value=g.codepoint;el("advance").value=g.advance;update(g.commands);}
+function loadGlyph(g){el("code").value=g.codepoint;el("advance").value=g.advance;resetHistory();update(g.commands,false);}
 function project(){
  const family=el("family").value;
  if(!familyOK(family)||!records.size)throw Error("Valid family and at least one saved glyph required");
  return {family,glyphs:[...records.values()],kerning:pairs};
 }
 el("append").onclick=action(()=>{const cmds=read(),op=el("op").value,raw=el("points").value.trim(),vals=raw?raw.split(/\s+/).map(Number):[];const next=[...cmds,[op,...vals]];validate(next);update(next);});
-el("undo").onclick=action(()=>{const cmds=read();cmds.pop();update(cmds);});
+el("undo").onclick=action(()=>{if(!past.length)throw Error("No path history");future.push(read());update(past.pop(),false);});
+el("redo").onclick=action(()=>{if(!future.length)throw Error("No redo history");past.push(read());update(future.pop(),false);});
 el("preview").onclick=action(preview);
 el("new").onclick=action(()=>update([]));
 el("save").onclick=action(()=>{const g=checkRecord({codepoint:Number(el("code").value),advance:Number(el("advance").value),commands:read()});if(!records.has(g.codepoint)&&records.size>=256)throw Error("256 glyph limit");records.set(g.codepoint,g);sync();el("glyphs").value=g.codepoint;});
@@ -88,18 +94,25 @@ el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));i
 el("delete").onclick=action(()=>{const n=Number(el("glyphs").value);if(!records.delete(n))throw Error("No saved glyph");pairs=pairs.filter(p=>p.left!==n&&p.right!==n);sync();});
 el("kernSave").onclick=action(()=>{const p={left:Number(el("left").value),right:Number(el("right").value),value:Number(el("kern").value)};if(!records.has(p.left)||!records.has(p.right)||!integer(p.value,-2048,2048))throw Error("Save both glyphs and enter valid adjustment");const next=pairs.filter(q=>q.left!==p.left||q.right!==p.right);if(p.value!==0)next.push(p);pairs=checkPairs(next,records);sync();});
 el("export").onclick=action(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(project(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="font-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function restoreProject(p){
+ if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
+ const next=new Map();
+ for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
+ const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
+ records.clear();for(const [n,g] of next)records.set(n,g);
+ pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);
+}
+const key="cryopg.fontslab.project.v1";
+el("persist").onclick=action(()=>{const data=JSON.stringify(project());if(data.length>2*1024*1024)throw Error("Local project exceeds 2 MiB");localStorage.setItem(key,data);});
+el("restore").onclick=action(()=>{const data=localStorage.getItem(key);if(!data||data.length>2*1024*1024)throw Error("No valid local project");restoreProject(JSON.parse(data));});
+el("forget").onclick=action(()=>localStorage.removeItem(key));
 el("import").addEventListener("change",async()=>{
  const revision=++importRevision,file=el("import").files[0];if(!file)return;
  try{
   if(file.size>4*1024*1024)throw Error("Project exceeds 4 MiB");
   const p=JSON.parse(await file.text());
-  if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
-  const next=new Map();
-  for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
-  const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
   if(revision!==importRevision)return;
-  records.clear();for(const [n,g] of next)records.set(n,g);
-  pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);el("status").textContent="Project imported";
+  restoreProject(p);el("status").textContent="Project imported";
  }catch(e){if(revision===importRevision)el("status").textContent=e.message;}
  finally{if(revision===importRevision)el("import").value="";}
 });

@@ -4,3 +4,6 @@
 - Desktop: automated per-user installation/discovery/removal on disposable Linux/macOS runners; Debian package install/discovery/purge. macOS runner availability and CoreText registration must be proven.
 - Manual workflow Native platform acceptance (one target per dispatch): Windows installs/removes CLI via MSI, Android emulator installs/launches/removes debug app, Arch and Alpine build/install/remove toolkit packages in disposable containers, Nix builds and runs CLI, FreeBSD builds/installs/removes a generated font package in a disposable VM. Nix store garbage collection not performed. These do not prove system-wide Windows font registration or physical Android-device behavior.
 - Recipes and third-party CI actions require review and successful execution. No public package release; project license still unresolved. No test status may be promoted without exact-commit evidence. Use only disposable test hosts. / Nur isolierte Testsysteme verwenden.
+
+## v0.6 routing
+Chromium checks also run in existing Ubuntu PR CI; MSI install/remove and Android emulator smoke run in existing native build workflow. Manual platform jobs remain for Arch, Nix, Alpine and FreeBSD. This is test routing, not evidence of success.

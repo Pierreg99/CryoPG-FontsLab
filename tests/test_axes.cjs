@@ -1,0 +1,12 @@
+const assert=require("node:assert/strict");
+const {readAxes}=require("../studio/axes.js");
+const buf=new ArrayBuffer(64),v=new DataView(buf);
+v.setUint32(0,0x00010000);v.setUint16(4,1);v.setUint32(12,0x66766172);
+v.setUint32(20,28);v.setUint32(24,36);
+v.setUint16(28,1);v.setUint16(32,16);v.setUint16(36,1);v.setUint16(38,20);
+v.setUint32(44,0x77676874);v.setInt32(48,100*65536);v.setInt32(52,400*65536);v.setInt32(56,900*65536);
+assert.deepEqual(readAxes(buf),[{tag:"wght",min:100,def:400,max:900}]);
+v.setInt32(56,200*65536);assert.throws(()=>readAxes(buf),/Invalid axis/);
+v.setUint32(24,10000);assert.throws(()=>readAxes(buf),/Invalid fvar/);
+assert.deepEqual(readAxes(new ArrayBuffer(12)),[]);
+console.log("SFNT fvar metadata and malformed bounds passed");

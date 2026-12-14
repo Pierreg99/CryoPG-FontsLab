@@ -113,3 +113,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 
 ## v0.5 candidates
 057 browser test; 060 drag/keyboard editor, library, import and GPOS kerning; 026/035/036 desktop acceptance workflows; 045 emulator smoke; 028/029/030 native package test recipes. All new acceptance gates require exact SHA results. Prior PR #4 MSI/EXE/APK build success and macOS pending recorded in evidence-v05.md. Phase states unchanged until review.
+
+## v0.6 candidate work
+057 browser routing and regression tests; 058 SFNT fvar controls; 059 dual preview; 060 outline undo/redo and local project storage; 020/045 native acceptance routing; 091 bilingual studio exercises. Existing states preserved until evidence review. See evidence-v06.md.
