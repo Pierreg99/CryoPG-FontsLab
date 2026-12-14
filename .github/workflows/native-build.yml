@@ -1,0 +1,45 @@
+name: Native build candidates
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['android/**', 'installers/windows/**', 'fontslab.py', '.github/workflows/native-build.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet tool install --global wix --version 5.0.2
+      - run: ./installers/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-unsigned-candidates
+          path: |
+            dist/cryofont.exe
+            dist/FontsLab-x64.msi
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+      - run: gradle -p android :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-candidate
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

@@ -1,0 +1,19 @@
+pkgname=cryopg-fontslab
+pkgver=0.3.0
+pkgrel=1
+pkgdesc='Local font engineering toolkit'
+arch=('any')
+url='https://github.com/Pierreg99/CryoPG-FontsLab'
+license=('custom')
+depends=('python' 'python-fonttools' 'python-brotli')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+source=("cryopg-fontslab-${pkgver}.tar.gz")
+sha256sums=('REPLACE_WITH_VERIFIED_SOURCE_SHA256')
+build() {
+  cd "$srcdir/cryopg-fontslab-$pkgver"
+  python -m build --wheel --no-isolation
+}
+package() {
+  cd "$srcdir/cryopg-fontslab-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+}

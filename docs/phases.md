@@ -104,3 +104,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 | 098 | Release | Native signing | OPEN |
 | 099 | Release | Device acceptance report | OPEN |
 | 100 | Release | Release approval | OPEN |
+
+## v0.3 partial work (not accepted)
+18/19 Windows MSI and EXE toolkit recipes; 28 Arch recipe with checksum placeholder; 29 Nix candidate present, Alpine pending; 30 FreeBSD package recipe, tests pending; 44 Android app project; 60 pixel SVG sketcher present, outline/font editing pending; 68 subsetting source; 88 timed subprocess present, OS sandbox pending. Existing phase states preserved until review. See evidence ledger for verified baseline only.
