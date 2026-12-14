@@ -24,6 +24,7 @@ jobs:
       - run: cryofont-security --help
       - run: cryofont-generate --help
       - run: node --check studio/vector.js
+      - run: node tests/test_axes.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: fontslab-wheel-${{ matrix.os }}

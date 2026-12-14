@@ -1,6 +1,6 @@
 "use strict";
 const byId=id=>document.getElementById(id);
-const slots=[{file:"file",preview:"preview",axes:"axes",status:"status",face:null,revision:0,values:{}},{file:"fileB",preview:"previewB",axes:"axesB",status:"statusB",face:null,revision:0,values:{}}];
+const slots=[{file:"file",preview:"preview",axes:"axesA",status:"status",face:null,revision:0,values:{}},{file:"fileB",preview:"previewB",axes:"axesB",status:"statusB",face:null,revision:0,values:{}}];
 function render(){
  for(const slot of slots){
   const node=byId(slot.preview);
@@ -29,8 +29,8 @@ for(const slot of slots)byId(slot.file).addEventListener("change",async()=>{
  if(file.size>64*1024*1024){byId(slot.status).textContent="File exceeds 64 MiB";return;}
  try{
   const bytes=await file.arrayBuffer(),axes=readAxes(bytes),w=axes.find(a=>a.tag==="wght");
-  const weight=w?Math.max(1,w.min)+" "+Math.min(1000,w.max):"normal";
-  const next=new FontFace("CryoLocal"+slot.preview+current,bytes,{weight});
+  const descriptors=w&&w.min>=1&&w.max<=1000&&w.min<w.max?{weight:w.min+" "+w.max}:{};
+  const next=new FontFace("CryoLocal"+slot.preview+current,bytes,descriptors);
   await next.load();if(slot.revision!==current)return;
   if(slot.face)document.fonts.delete(slot.face);
   slot.face=next;document.fonts.add(next);byId(slot.preview).style.fontFamily=next.family+", sans-serif";

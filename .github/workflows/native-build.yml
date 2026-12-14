@@ -25,6 +25,8 @@ jobs:
             if (!(Test-Path $file) -or (Get-Item $file).Length -eq 0) { throw "Missing $file" }
             Get-FileHash $file -Algorithm SHA256
           }
+      - name: MSI install and uninstall acceptance
+        run: ./tests/acceptance/windows.ps1
       - uses: actions/upload-artifact@v4
         with:
           name: windows-unsigned-candidates
@@ -59,3 +61,15 @@ jobs:
           name: android-debug-candidate
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Enable KVM on disposable runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 15
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          script: bash tests/acceptance/android.sh

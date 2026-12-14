@@ -20,6 +20,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/test_vector.py
       - run: python tests/browser/test_studio.py
+      - run: python tests/browser/test_compare.py
   desktop:
     strategy:
       fail-fast: false

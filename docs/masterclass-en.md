@@ -29,3 +29,12 @@ Only use trusted fonts; font parsing is not a security sandbox. No automatic ele
 9. Release: record SHA, job ID, logs, artifact hashes, licenses, signatures and rollback. BLOCKED/NOT_RUN stay open; no publication without approval.
 
 [Studio guide](studio-v06.md) · [Platform acceptance](platform-acceptance.md) · [100 phases](phases.md). Learning goals are not passed acceptance tests.
+
+## Studio practice (v0.6)
+1. Load two original TTF/OTF files into Studio A and B, choose shared specimen, size and direction. Variable axes appear for uncompressed SFNT fonts with fvar. WOFF/WOFF2 preview has no automatic axis detection.
+2. Draw original contours in Vector Studio, move handles, undo/redo path edits. Save glyphs and set kerning pairs. History applies to the current path, not all project operations.
+3. Save locally, reload and restore. Export JSON; clearing browser data can remove local projects. Font binaries are not stored. Keep JSON backups.
+4. Run `cryofont-generate font-project.json original.ttf --confirm-original`; inspect with `cryofont-tools metadata original.ttf`. Validate GPOS kerning with a test font.
+5. Run `node tests/test_axes.cjs`, `python -m unittest discover -s tests -v`, install Playwright and run `python tests/browser/test_vector.py` and `python tests/browser/test_compare.py`. Acceptance requires actual logs, not test files alone.
+6. Run [platform acceptance](platform-acceptance.md) one target at a time on isolated hosts. Record build, installation, removal, device and signing separately.
+7. Release gate: review license, SBOM, parser risk, native signatures, rollback and exact-commit evidence. No publication without approval.

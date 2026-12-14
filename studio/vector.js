@@ -89,7 +89,7 @@ let beforeText=null;
 el("commands").addEventListener("focus",()=>{try{beforeText=read();}catch(e){beforeText=null;}});
 el("commands").addEventListener("change",()=>{try{const next=read();if(beforeText&&JSON.stringify(beforeText)!==JSON.stringify(next))remember(beforeText);preview();}catch(e){el("status").textContent=e.message;}beforeText=null;});
 el("preview").onclick=action(preview);
-el("new").onclick=action(()=>{update([],false);clearHistory();});
+el("new").onclick=action(()=>update([]));
 el("save").onclick=action(()=>{const g=checkRecord({codepoint:Number(el("code").value),advance:Number(el("advance").value),commands:read()});if(!records.has(g.codepoint)&&records.size>=256)throw Error("256 glyph limit");records.set(g.codepoint,g);sync();el("glyphs").value=g.codepoint;});
 el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));if(!g)throw Error("No saved glyph");loadGlyph(g);});
 el("delete").onclick=action(()=>{const n=Number(el("glyphs").value);if(!records.delete(n))throw Error("No saved glyph");pairs=pairs.filter(p=>p.left!==n&&p.right!==n);sync();});
@@ -104,6 +104,11 @@ function applyProject(p){
 function slotKey(){const slot=el("slot").value;if(!/^[A-Za-z0-9_-]{1,48}$/.test(slot))throw Error("Invalid slot name");return "cryofont.project.v1."+slot;}
 el("localSave").onclick=action(()=>{const raw=JSON.stringify(project());if(new TextEncoder().encode(raw).length>4*1024*1024)throw Error("Project exceeds 4 MiB");localStorage.setItem(slotKey(),raw);});
 el("localLoad").onclick=action(()=>{const raw=localStorage.getItem(slotKey());if(raw===null)throw Error("No saved project");if(new TextEncoder().encode(raw).length>4*1024*1024)throw Error("Project exceeds 4 MiB");++importRevision;applyProject(JSON.parse(raw));});
+el("localDelete").onclick=action(()=>localStorage.removeItem(slotKey()));
+const legacyKey="cryopg.fontslab.project.v1";
+el("persist").onclick=action(()=>{const raw=JSON.stringify(project());if(raw.length>2*1024*1024)throw Error("Local project exceeds 2 MiB");localStorage.setItem(legacyKey,raw);});
+el("restore").onclick=action(()=>{const raw=localStorage.getItem(legacyKey);if(!raw||raw.length>2*1024*1024)throw Error("No valid local project");++importRevision;applyProject(JSON.parse(raw));});
+el("forget").onclick=action(()=>localStorage.removeItem(legacyKey));
 el("import").addEventListener("change",async()=>{
  const revision=++importRevision,file=el("import").files[0];if(!file)return;
  try{
