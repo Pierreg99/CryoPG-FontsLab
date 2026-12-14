@@ -1,6 +1,7 @@
 name: Studio and desktop acceptance
 on:
-  pull_request:
+  push:
+    branches: ['main', 'astra/**']
     paths: ['studio/**','fontslab*.py','tests/**','.github/workflows/studio-acceptance.yml']
   workflow_dispatch:
 permissions:
@@ -14,9 +15,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install 'playwright==1.51.0'
+      - run: python -m pip install . 'playwright==1.51.0'
+      - run: node tests/browser/test_axes.js
       - run: python -m playwright install --with-deps chromium
       - run: python tests/browser/test_vector.py
+      - run: python tests/browser/test_studio.py
   desktop:
     strategy:
       fail-fast: false
@@ -33,3 +36,18 @@ jobs:
       - run: python tests/acceptance/desktop.py
       - if: runner.os == 'Linux'
         run: bash tests/acceptance/deb.sh
+  msi-rollback:
+    needs: browser
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet tool install --global wix --version 5.0.2
+      - run: ./installers/windows/build.ps1
+      - run: ./tests/acceptance/windows.ps1

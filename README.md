@@ -49,3 +49,6 @@ Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is
 
 ## v0.5 Studio & platform acceptance
 [Vector Designer](studio/vector.html) · [Platform tests](docs/platform-acceptance.md) · [Evidence](docs/evidence-v05.md). Drag-and-drop, library, JSON import and GPOS pair kerning; browser and native acceptance candidates. Results require exact-commit CI evidence.
+
+## v0.6 specimen and persistent projects
+[Studio](studio/index.html) · [Vector Editor](studio/vector.html) · [Studio guide](docs/studio-v06.md) · [Evidence](docs/evidence-v06.md) · [DE Masterclass](docs/masterclass-de.md) · [EN Masterclass](docs/masterclass-en.md). Variable SFNT axes, independent font comparison, outline undo/redo and local named project slots. Native QA remains evidence-gated.
