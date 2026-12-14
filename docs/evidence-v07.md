@@ -11,3 +11,6 @@ PR #10 commit 663897df7b8d93ed987797b2db5e2da93756929a, run 49417701913, job 152
 
 ## Arch corrected acceptance and next stage
 PR #11 head a4a5c082beb65c0a8a49540151959d749d4a8912, run 49418366592, job 152111878096 SUCCESS: source checksum, package build, pacman installation, four CLI commands, package ownership and post-removal absence confirmed. The log contains a non-fatal libfakeroot payload warning; package build and checks continued successfully. Local Bash reproduction confirmed command -v can return a cached deleted executable until hash -r; original combined assertion did not isolate the cause. Next stage: Nix package build and isolated profile install/removal on a Linux CI runner, not native NixOS OS acceptance. Alpine/FreeBSD not run; package version still 0.6.0.
+
+## Nix acceptance
+PR #11 head c1d306e7597935cb8647a577c9d8663edda8a175, run 49418554200, job 152112551231 SUCCESS. Nix build ran 12 unit tests (11 passed, DEB-specific test skipped because dpkg-deb unavailable), installed 0.6.0 in an isolated profile, ran four CLI help commands, uninstalled and verified profile absence. This is Linux-hosted Nix packaging, not native NixOS kernel acceptance. Next push stages Alpine only; FreeBSD remains pending.

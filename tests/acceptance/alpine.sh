@@ -17,6 +17,21 @@ cp /home/builder/.abuild/*.rsa.pub /etc/apk/keys/
 pkg=$(find /home/builder/packages -name 'cryopg-fontslab-*.apk' | head -n 1)
 test -n "$pkg"
 apk add "$pkg"
-cryofont --help
+for cli in cryofont cryofont-tools cryofont-generate cryofont-security; do
+  path=$(command -v "$cli")
+  test -x "$path"
+  apk info --who-owns "$path"
+  "$cli" --help
+  printf '%s\n' "$path" >> "$work/installed-paths"
+done
+apk info -e cryopg-fontslab
 apk del cryopg-fontslab
-! command -v cryofont
+hash -r
+if apk info -e cryopg-fontslab; then echo 'Package still installed' >&2; exit 1; fi
+while IFS= read -r path; do
+  if [ -e "$path" ] || [ -L "$path" ]; then echo "Executable remains: $path" >&2; exit 1; fi
+done < "$work/installed-paths"
+for cli in cryofont cryofont-tools cryofont-generate cryofont-security; do
+  if command -v "$cli"; then echo "CLI remains: $cli" >&2; exit 1; fi
+done
+echo 'Alpine package build, install, CLI smoke and removal passed'
