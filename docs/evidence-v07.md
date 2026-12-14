@@ -20,3 +20,6 @@ Commit 943418775f861ca95de1a6deab184cefb4bb34f5 run 49418929746 job 152113879222
 
 ## Alpine corrected acceptance
 Commit de3090533b863af1db4299dbaf4f2bec4356ba9d run 49419037376 job 152114255650 SUCCESS: signed local APK build and indexing, installation, four CLI ownership and smoke checks, package purge and executable absence. Public test key trusted only inside disposable container; no signature bypass. Next stage FreeBSD only. Version remains 0.6.0 pending acceptance.
+
+## FreeBSD environment recovery
+PR #11 head 7b8ae42ab9463ea1cb1139543b713f9b5407ea7c, run 49419156125 job 152114660188 FAILED: FreeBSD 15.2 VM booted, source synchronized, repository catalogue refreshed; preparation failed because py311-fonttools was unavailable. No native PKG test ran. PR #11 merged externally into edc36c959058924fc24c88db0ddcc22c8bc8ad1a. Next candidate resolves the actual repository Python-flavored fontTools package, installs it, explicitly uses its matching interpreter and checks import before executing the existing package acceptance. No successful FreeBSD acceptance or v0.7.0 release yet.

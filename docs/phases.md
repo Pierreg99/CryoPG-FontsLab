@@ -1,6 +1,6 @@
 # 100 prioritized phases / 100 priorisierte Phasen
 
-SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All runtime/device gates are open until evidence exists.
+SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining or only partially accepted. VERIFIED = scoped acceptance observed on a recorded historical SHA; not a release-wide certification.
 
 | # | Area | Task | State |
 |---|---|---|---|
@@ -21,18 +21,18 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 | 015 | Windows | Server GUI test | OPEN |
 | 016 | Windows | Server Core strategy | OPEN |
 | 017 | Windows | Per-user registry installer | OPEN |
-| 018 | Windows | MSI build | OPEN |
-| 019 | Windows | EXE build | OPEN |
+| 018 | Windows | MSI build | VERIFIED |
+| 019 | Windows | EXE build | VERIFIED |
 | 020 | Windows | Signed install/remove | OPEN |
 | 021 | Linux/BSD | XDG install | SOURCE |
 | 022 | Linux/BSD | Hash-bound removal | SOURCE |
 | 023 | Linux/BSD | Fontconfig refresh | SOURCE |
 | 024 | Linux/BSD | DEB builder | SOURCE |
 | 025 | Linux/BSD | RPM builder | SOURCE |
-| 026 | Linux/BSD | DEB package acceptance | OPEN |
+| 026 | Linux/BSD | DEB package acceptance | VERIFIED |
 | 027 | Linux/BSD | RPM package acceptance | OPEN |
-| 028 | Linux/BSD | Arch package | OPEN |
-| 029 | Linux/BSD | Alpine/Nix packages | OPEN |
+| 028 | Linux/BSD | Arch package | VERIFIED |
+| 029 | Linux/BSD | Alpine/Nix packages | VERIFIED |
 | 030 | Linux/BSD | BSD package and acceptance | OPEN |
 | 031 | Apple | macOS user path | SOURCE |
 | 032 | Apple | PKG builder | SOURCE |
@@ -47,8 +47,8 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 | 041 | Mobile | Android resource export | SOURCE |
 | 042 | Mobile | Compose example | SOURCE |
 | 043 | Mobile | HarmonyOS resource export | SOURCE |
-| 044 | Mobile | Android APK project | OPEN |
-| 045 | Mobile | Android emulator build | OPEN |
+| 044 | Mobile | Android APK project | VERIFIED |
+| 045 | Mobile | Android emulator build | VERIFIED |
 | 046 | Mobile | Android device test | OPEN |
 | 047 | Mobile | HarmonyOS HAP | OPEN |
 | 048 | Mobile | ChromeOS test | OPEN |
@@ -60,10 +60,10 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 | 054 | Studio | Weight control | SOURCE |
 | 055 | Studio | RTL direction | SOURCE |
 | 056 | Studio | Reset preview | SOURCE |
-| 057 | Studio | Browser smoke test | OPEN |
-| 058 | Studio | Variable axes UI | OPEN |
-| 059 | Studio | Font comparison | OPEN |
-| 060 | Studio | Glyph editor | OPEN |
+| 057 | Studio | Browser smoke test | VERIFIED |
+| 058 | Studio | Variable axes UI | VERIFIED |
+| 059 | Studio | Font comparison | VERIFIED |
+| 060 | Studio | Glyph editor | VERIFIED |
 | 061 | Formats | WOFF writer | SOURCE |
 | 062 | Formats | WOFF2 writer | SOURCE |
 | 063 | Formats | SFNT wrapper read | SOURCE |
@@ -71,7 +71,7 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 | 065 | Formats | Local inventory | SOURCE |
 | 066 | Formats | Conversion roundtrip test source | SOURCE |
 | 067 | Formats | TTC fixture test | OPEN |
-| 068 | Formats | Subsetting | OPEN |
+| 068 | Formats | Subsetting | VERIFIED |
 | 069 | Formats | Font sanitizer | OPEN |
 | 070 | Formats | Performance benchmarks | OPEN |
 | 071 | Web/Games | CSS resource export | SOURCE |
@@ -121,3 +121,18 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 
 ## v0.7 work wave
 026 DEB installation/removal accepted on v0.6 conflict-resolution SHA; 057 Chromium accepted on that SHA; 020 MSI unsigned toolkit install/uninstall accepted on ed15cd3 (not full signed/transaction rollback). New WOFF2 manifest and project history pending current SHA tests. 045 Android first staged acceptance; 028/029/030 remain open. See evidence-v07.md.
+
+## Evidence reconciliation (historical scoped gates)
+- 018: Windows MSI artifact build.
+- 019: Windows EXE artifact build.
+- 026: DEB install/discovery/purge.
+- 028: Arch install and four CLI/removal checks.
+- 029: Nix isolated profile and Alpine signed test package.
+- 044: Android debug APK built.
+- 045: Android API 35 emulator install/start/remove.
+- 057: Chromium browser regression.
+- 058: SFNT axes and WOFF2 sidecar UI.
+- 059: two-font browser comparison.
+- 060: glyph editor, kerning, library and project history browser tests.
+- 068: subsetting regression.
+Windows native builds: v0.4 PR #4 native run 49398987728; DEB/Chromium/WOFF2/history: PR #9 run 49417177905; Android: 49417177824; Arch: 49418366592; Nix: 49418554200; Alpine: 49419037376; subsetting: Nix installCheckPhase. See evidence-v07.md and prior evidence. 020 signed install/remove, 030 FreeBSD, 087 full lock/SBOM, 088 comprehensive isolation, 097 complete CI, 098 signing, 099 hardware and 100 release approval remain open. No version release inferred.
