@@ -1,0 +1,106 @@
+# 100 prioritized phases / 100 priorisierte Phasen
+
+SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All runtime/device gates are open until evidence exists.
+
+| # | Area | Task | State |
+|---|---|---|---|
+| 001 | Core | Inventory baseline | SOURCE |
+| 002 | Core | CLI entry point | SOURCE |
+| 003 | Core | TTF signature | SOURCE |
+| 004 | Core | OTF signature | SOURCE |
+| 005 | Core | Table bounds | SOURCE |
+| 006 | Core | SHA256 | SOURCE |
+| 007 | Core | Metadata family/style | SOURCE |
+| 008 | Core | Unicode cmap | SOURCE |
+| 009 | Core | Variable axis metadata | SOURCE |
+| 010 | Core | TTC indexed read | SOURCE |
+| 011 | Windows | User font viewer | SOURCE |
+| 012 | Windows | PowerShell launcher | SOURCE |
+| 013 | Windows | Win11 render test | OPEN |
+| 014 | Windows | Win10 render test | OPEN |
+| 015 | Windows | Server GUI test | OPEN |
+| 016 | Windows | Server Core strategy | OPEN |
+| 017 | Windows | Per-user registry installer | OPEN |
+| 018 | Windows | MSI build | OPEN |
+| 019 | Windows | EXE build | OPEN |
+| 020 | Windows | Signed install/remove | OPEN |
+| 021 | Linux/BSD | XDG install | SOURCE |
+| 022 | Linux/BSD | Hash-bound removal | SOURCE |
+| 023 | Linux/BSD | Fontconfig refresh | SOURCE |
+| 024 | Linux/BSD | DEB builder | SOURCE |
+| 025 | Linux/BSD | RPM builder | SOURCE |
+| 026 | Linux/BSD | DEB package acceptance | OPEN |
+| 027 | Linux/BSD | RPM package acceptance | OPEN |
+| 028 | Linux/BSD | Arch package | OPEN |
+| 029 | Linux/BSD | Alpine/Nix packages | OPEN |
+| 030 | Linux/BSD | BSD package and acceptance | OPEN |
+| 031 | Apple | macOS user path | SOURCE |
+| 032 | Apple | PKG builder | SOURCE |
+| 033 | Apple | Profile builder | SOURCE |
+| 034 | Apple | SwiftUI example | SOURCE |
+| 035 | Apple | macOS Intel test | OPEN |
+| 036 | Apple | macOS ARM test | OPEN |
+| 037 | Apple | iOS profile test | OPEN |
+| 038 | Apple | iPadOS profile test | OPEN |
+| 039 | Apple | Watch/TV/Vision app tests | OPEN |
+| 040 | Apple | Sign/notarize and remove | OPEN |
+| 041 | Mobile | Android resource export | SOURCE |
+| 042 | Mobile | Compose example | SOURCE |
+| 043 | Mobile | HarmonyOS resource export | SOURCE |
+| 044 | Mobile | Android APK project | OPEN |
+| 045 | Mobile | Android emulator build | OPEN |
+| 046 | Mobile | Android device test | OPEN |
+| 047 | Mobile | HarmonyOS HAP | OPEN |
+| 048 | Mobile | ChromeOS test | OPEN |
+| 049 | Mobile | OEM font policy | OPEN |
+| 050 | Mobile | Mobile accessibility | OPEN |
+| 051 | Studio | Local file input | SOURCE |
+| 052 | Studio | FontFace preview | SOURCE |
+| 053 | Studio | Text and size | SOURCE |
+| 054 | Studio | Weight control | SOURCE |
+| 055 | Studio | RTL direction | SOURCE |
+| 056 | Studio | Reset preview | SOURCE |
+| 057 | Studio | Browser smoke test | OPEN |
+| 058 | Studio | Variable axes UI | OPEN |
+| 059 | Studio | Font comparison | OPEN |
+| 060 | Studio | Glyph editor | OPEN |
+| 061 | Formats | WOFF writer | SOURCE |
+| 062 | Formats | WOFF2 writer | SOURCE |
+| 063 | Formats | SFNT wrapper read | SOURCE |
+| 064 | Formats | Outline mismatch rejection | SOURCE |
+| 065 | Formats | Local inventory | SOURCE |
+| 066 | Formats | Conversion roundtrip test source | SOURCE |
+| 067 | Formats | TTC fixture test | OPEN |
+| 068 | Formats | Subsetting | OPEN |
+| 069 | Formats | Font sanitizer | OPEN |
+| 070 | Formats | Performance benchmarks | OPEN |
+| 071 | Web/Games | CSS resource export | SOURCE |
+| 072 | Web/Games | Unity resource export | SOURCE |
+| 073 | Web/Games | Unreal resource export | SOURCE |
+| 074 | Web/Games | Godot sample | SOURCE |
+| 075 | Web/Games | Container recipe | SOURCE |
+| 076 | Web/Games | Embedded staging | SOURCE |
+| 077 | Web/Games | Unity build | OPEN |
+| 078 | Web/Games | Unreal build | OPEN |
+| 079 | Web/Games | Godot render test | OPEN |
+| 080 | Web/Games | Embedded rasterizer | OPEN |
+| 081 | SDK/Security | Python packaging | SOURCE |
+| 082 | SDK/Security | SDK API | SOURCE |
+| 083 | SDK/Security | Input size bounds | SOURCE |
+| 084 | SDK/Security | No overwrite | SOURCE |
+| 085 | SDK/Security | License prompts | SOURCE |
+| 086 | SDK/Security | Agent contracts | SOURCE |
+| 087 | SDK/Security | Dependency lock and SBOM | OPEN |
+| 088 | SDK/Security | Parser isolation | OPEN |
+| 089 | SDK/Security | Fuzz tests | OPEN |
+| 090 | SDK/Security | Threat model audit | OPEN |
+| 091 | Release | DE/EN masterclass | SOURCE |
+| 092 | Release | SVG icons | SOURCE |
+| 093 | Release | README CTAs | SOURCE |
+| 094 | Release | Desktop CI matrix | SOURCE |
+| 095 | Release | Wheel artifact workflow | SOURCE |
+| 096 | Release | 100 phase ledger | SOURCE |
+| 097 | Release | CI success evidence | OPEN |
+| 098 | Release | Native signing | OPEN |
+| 099 | Release | Device acceptance report | OPEN |
+| 100 | Release | Release approval | OPEN |
