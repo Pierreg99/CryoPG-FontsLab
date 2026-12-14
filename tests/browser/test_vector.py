@@ -26,6 +26,10 @@ with sync_playwright() as p:
     page.locator("#save").click()
     page.locator("#code").fill("86");page.locator("#save").click()
     page.locator("#kern").fill("-80");page.locator("#kernSave").click()
+    page.locator("#undo").click()
+    expect(page.locator("#pairs")).to_have_text("")
+    page.locator("#redo").click()
+    expect(page.locator("#pairs")).to_contain_text("-80")
     with page.expect_download() as downloaded:page.locator("#export").click()
     data=json.loads(Path(downloaded.value.path()).read_text())
     assert len(data["glyphs"])==2 and data["kerning"]==[{"left":65,"right":86,"value":-80}]
@@ -43,6 +47,11 @@ with sync_playwright() as p:
     page.locator("#glyphs").select_option("86");page.locator("#delete").click()
     expect(page.locator("#glyphs option")).to_have_count(1)
     expect(page.locator("#pairs")).to_have_text("")
+    page.locator("#undo").click()
+    expect(page.locator("#glyphs option")).to_have_count(2)
+    expect(page.locator("#pairs")).to_contain_text("-80")
+    page.locator("#redo").click()
+    expect(page.locator("#glyphs option")).to_have_count(1)
     assert not errors,errors
     browser.close()
 print("Chromium vector drag, library, import/export, kerning and rejection passed")

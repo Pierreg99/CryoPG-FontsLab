@@ -55,3 +55,6 @@ Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is
 
 ## v0.6 comparison & project workflow
 [Font Studio](studio/index.html) · [Vector Studio](studio/vector.html) · [DE Masterclass](docs/masterclass-de.md) · [EN Masterclass](docs/masterclass-en.md) · [Evidence](docs/evidence-v06.md). Two local preview fonts, SFNT fvar axis controls, bounded outline undo/redo and explicit local glyph-project save/restore. Browser and native acceptance integrated into existing CI; check exact-SHA results.
+
+## v0.7 work wave — WOFF2 & project history
+[Studio](studio/index.html) · [Guide](docs/studio-v06.md) · [Evidence](docs/evidence-v07.md). Local hash-bound WOFF2 axis manifest and unified project history. Android acceptance is staged first; other native targets remain manual. Package version remains 0.6.0 pending alignment.

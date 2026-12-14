@@ -38,3 +38,6 @@ Only use trusted fonts; font parsing is not a security sandbox. No automatic ele
 5. Run `node tests/test_axes.cjs`, `python -m unittest discover -s tests -v`, install Playwright and run `python tests/browser/test_vector.py` and `python tests/browser/test_compare.py`. Acceptance requires actual logs, not test files alone.
 6. Run [platform acceptance](platform-acceptance.md) one target at a time on isolated hosts. Record build, installation, removal, device and signing separately.
 7. Release gate: review license, SBOM, parser risk, native signatures, rollback and exact-commit evidence. No publication without approval.
+
+### WOFF2 and project history
+`cryofont-tools axes-manifest MyFont.woff2 axes.json` produces local axis metadata. Load WOFF2 and JSON in Studio, test a mismatched hash. Test undo/redo for kerning, glyph deletion, import and outlines. Local storage deletion and file exports are not reversible. Accept only current CI evidence.

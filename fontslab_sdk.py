@@ -1,6 +1,7 @@
 """Local-only font metadata, lossless wrapper conversion and library inventory."""
 import argparse
 import io
+import hashlib
 import json
 from pathlib import Path
 from fontTools.ttLib import TTFont, TTLibError
@@ -8,7 +9,7 @@ from fontslab import MAX_BYTES, write_new
 
 EXTENSIONS = {".ttf", ".otf", ".woff", ".woff2", ".ttc", ".otc"}
 
-def load(path, index=-1):
+def read_font_bytes(path):
     path = Path(path)
     if path.suffix.lower() not in EXTENSIONS:
         raise ValueError("Unsupported font extension")
@@ -19,7 +20,17 @@ def load(path, index=-1):
     if data[:4] in (b"wOFF", b"wOF2"):
         if len(data) < 20 or int.from_bytes(data[16:20], "big") > MAX_BYTES:
             raise ValueError("Expanded font exceeds size limit")
-    return TTFont(io.BytesIO(data), fontNumber=index, recalcTimestamp=False, lazy=False)
+    return data
+
+def load(path, index=-1):
+    return TTFont(io.BytesIO(read_font_bytes(path)), fontNumber=index, recalcTimestamp=False, lazy=False)
+
+def axis_manifest(path, destination):
+    data=read_font_bytes(path)
+    with TTFont(io.BytesIO(data),recalcTimestamp=False,lazy=False) as font:
+        axes=[{"tag":a.axisTag,"min":a.minValue,"def":a.defaultValue,"max":a.maxValue} for a in font["fvar"].axes] if "fvar" in font else []
+    result={"schema":"cryofont.axes.v1","sha256":hashlib.sha256(data).hexdigest(),"axes":axes}
+    write_new(Path(destination),json.dumps(result,indent=2).encode("utf-8"))
 
 def metadata(path, index=-1):
     with load(path, index) as font:
@@ -73,12 +84,17 @@ def main():
     c.add_argument("--index", type=int, default=-1)
     c.add_argument("--confirm-license", action="store_true", required=True,
                    help="Confirm that the license allows conversion")
+    a = sub.add_parser("axes-manifest",help="Export SHA-256-bound axes for local Studio")
+    a.add_argument("font",type=Path)
+    a.add_argument("destination",type=Path)
     l = sub.add_parser("inventory")
     l.add_argument("directory", type=Path)
     args = parser.parse_args()
     try:
         if args.command == "metadata":
             print(json.dumps(metadata(args.font, args.index), ensure_ascii=False, indent=2))
+        elif args.command == "axes-manifest":
+            axis_manifest(args.font,args.destination)
         elif args.command == "convert":
             convert(args.source, args.destination, args.index)
         else:
