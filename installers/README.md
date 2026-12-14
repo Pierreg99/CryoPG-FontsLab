@@ -6,3 +6,5 @@
 - Other platforms: see [matrix](../docs/platforms.md) and `python fontslab.py export --help`.
 
 No elevated permissions, root tools, registry bypasses or binary packages are shipped.
+
+New unsigned DEB/RPM/PKG and Apple profile builders: see [packaging guide](../docs/packaging.md). No released binaries.

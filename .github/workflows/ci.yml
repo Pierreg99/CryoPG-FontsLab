@@ -14,5 +14,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
-      - run: python fontslab.py --help
+      - run: cryofont --help
+      - run: cryofont-tools --help
+      - run: python -m pip wheel --no-deps . -w dist
+      - run: node --check studio/studio.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fontslab-wheel-${{ matrix.os }}
+          path: dist/*.whl

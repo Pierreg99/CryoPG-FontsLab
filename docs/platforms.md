@@ -22,3 +22,6 @@
 Every target needs real-device or runner acceptance. Export does not install a system font or create an app package.
 
 Official references: [Android resources](https://developer.android.com/guide/topics/resources/font-resource), [Apple custom fonts](https://developer.apple.com/documentation/xcode/configuring-custom-fonts/), [Microsoft font installation](https://learn.microsoft.com/en-us/windows/win32/gdi/font-installation-and-deletion).
+
+## Development update
+Unsigned DEB/RPM/PKG build scripts and Apple font-profile generation now exist; see [native packaging](packaging.md). Device verification remains pending.

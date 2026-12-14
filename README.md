@@ -23,3 +23,17 @@ No fonts are distributed by this repository. Do not install untrusted fonts. Str
 
 ## Evidence
 The CI workflow runs unit tests on three desktop operating systems. Successful CI and actual font rendering must be verified before release.
+
+## Studio / SDK / Native packages (0.2 development)
+
+[<img src="assets/studio.svg" width="42" alt="Studio"> **Font Studio**](studio/index.html) · [<img src="assets/installer.svg" width="42" alt="Installer"> **Native packaging**](docs/packaging.md) · [**100 phases**](docs/phases.md) · [**Masterclass EN**](docs/masterclass-en.md) · [**Masterclass DE**](docs/masterclass-de.md) · [**Agents**](AGENTS.md)
+
+Open studio/index.html locally for font preview. Install the optional engineering toolkit with `python -m pip install .`.
+
+```sh
+cryofont-tools metadata MyFont.ttf
+cryofont-tools convert MyFont.ttf MyFont.woff2 --confirm-license
+cryofont-tools inventory ./fonts
+```
+
+Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is not a sandbox. DEB/RPM/PKG and unsigned Apple profile builders are source implementations, not validated released installers. CI and device tests are separate gates.
