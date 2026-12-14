@@ -1,8 +1,8 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/arch-acceptance-v07']
-    paths: ['.github/workflows/platform-acceptance.yml']
+    branches: ['astra/arch-removal-fix-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/arch.sh']
   workflow_dispatch:
     inputs:
       target:

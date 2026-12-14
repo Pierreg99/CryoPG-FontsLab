@@ -21,8 +21,28 @@ cryofont-tools --help
 cryofont-generate --help
 cryofont-security --help
 pacman -Q cryopg-fontslab
+# Capture the installed, package-owned executable paths before removal.
+declare -a installed_paths=()
+for cli in cryofont cryofont-tools cryofont-generate cryofont-security; do
+  path=$(type -P "$cli")
+  test -f "$path"
+  pacman -Qo "$path"
+  installed_paths+=("$path")
+done
 pacman -R --noconfirm cryopg-fontslab
-if command -v cryofont >/dev/null 2>&1 || pacman -Q cryopg-fontslab >/dev/null 2>&1; then
-  echo 'Toolkit remains installed' >&2; exit 1
+# Bash caches paths of executed commands even after their files are removed.
+hash -r
+if pacman -Q cryopg-fontslab; then
+  echo 'Package still registered in pacman database' >&2; exit 1
 fi
+for path in "${installed_paths[@]}"; do
+  if [[ -e "$path" || -L "$path" ]]; then
+    echo "Installed executable still present: $path" >&2; exit 1
+  fi
+done
+for cli in cryofont cryofont-tools cryofont-generate cryofont-security; do
+  if type -P "$cli"; then
+    echo "Executable still discoverable: $cli" >&2; exit 1
+  fi
+done
 echo 'Arch package build, install, CLI smoke and removal passed'
