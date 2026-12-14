@@ -17,3 +17,6 @@ PR #11 head c1d306e7597935cb8647a577c9d8663edda8a175, run 49418554200, job 15211
 
 ## Alpine initial failure
 Commit 943418775f861ca95de1a6deab184cefb4bb34f5 run 49418929746 job 152113879222 FAILED. Python wheel and Alpine 0.6.0-r0 APK built, but repository indexing reported UNTRUSTED signature. Installation/removal was not reached. The public ephemeral builder key was copied into the container trust store after abuild, too late for index validation. Correction installs the public test key before abuild; signature verification stays enabled. FreeBSD remains gated.
+
+## Alpine corrected acceptance
+Commit de3090533b863af1db4299dbaf4f2bec4356ba9d run 49419037376 job 152114255650 SUCCESS: signed local APK build and indexing, installation, four CLI ownership and smoke checks, package purge and executable absence. Public test key trusted only inside disposable container; no signature bypass. Next stage FreeBSD only. Version remains 0.6.0 pending acceptance.

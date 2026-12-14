@@ -2,7 +2,7 @@ name: Native platform acceptance (staged)
 on:
   push:
     branches: ['astra/arch-removal-fix-v07']
-    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/alpine.sh']
+    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'installers/freebsd/**']
   workflow_dispatch:
     inputs:
       target:
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/source:ro" archlinux:base-devel bash /source/tests/acceptance/arch.sh
   alpine:
-    if: github.event_name == 'push' || inputs.target == 'alpine'
+    if: inputs.target == 'alpine'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,7 +80,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-25.05
       - run: bash tests/acceptance/nix.sh
   freebsd:
-    if: inputs.target == 'freebsd'
+    if: github.event_name == 'push' || inputs.target == 'freebsd'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
