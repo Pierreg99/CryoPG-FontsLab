@@ -1,0 +1,39 @@
+name: Python dependency evidence
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  sbom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m venv .runtime
+          .runtime/bin/python -m pip install .
+          .runtime/bin/python -m pip freeze --all > resolved-dependencies.txt
+          python -m pip install 'cyclonedx-bom>=5,<10'
+          cyclonedx-py environment .runtime/bin/python --output-format JSON --output-file sbom.json
+          python -c "import json; d=json.load(open('sbom.json')); assert d['bomFormat']=='CycloneDX' and d['components']"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-dependency-evidence
+          path: |
+            sbom.json
+            resolved-dependencies.txt
+          if-no-files-found: error
+  parser-container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: docker build -f security/Dockerfile -t cryofont-parser:local .
+      - run: |
+          PYTHONPATH=tests python -c "from pathlib import Path; from test_sdk import fixture; fixture(Path('isolation-fixture.ttf'))"
+          python security/isolated_audit.py isolation-fixture.ttf > isolation-result.json
+          python -c "import json; assert json.load(open('isolation-result.json'))['family']=='Cryo Fixture'"

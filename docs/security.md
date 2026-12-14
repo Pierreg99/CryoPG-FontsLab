@@ -1,2 +1,4 @@
 # Security and release gates / Sicherheit und Abnahme
 Use trusted fonts only. Structural checks, subprocess timeouts and size limits are not sanitization or a sandbox. The worker shares user rights; memory and network isolation are open. Subsetting requires the actual font license and rejects OS/2 no-subsetting flags. Flags alone do not prove permission. No automatic administrator elevation. APK preview uses SAF without internet permission. No repository license has been selected; package redistribution and publication remain blocked until the owner selects one and reviews dependency licenses. No native installation/rollback approval without target tests.
+
+Optional restricted Docker parser now has source and CI smoke workflow. See [vector and isolation guide](vector-and-isolation.md); it is not a fully verified sandbox.
