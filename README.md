@@ -37,3 +37,9 @@ cryofont-tools inventory ./fonts
 ```
 
 Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is not a sandbox. DEB/RPM/PKG and unsigned Apple profile builders are source implementations, not validated released installers. CI and device tests are separate gates.
+
+## v0.3 native candidates / Native Kandidaten
+
+[Windows EXE/MSI](installers/windows/) · [Android APK](android/README.md) · [Glyph Sketcher](studio/glyph.html) · [Security gates](docs/security.md) · [Evidence](docs/evidence-v03.md)
+
+`cryofont-security audit MyFont.ttf` runs metadata in a bounded subprocess (not a sandbox). `cryofont-security subset MyFont.ttf Subset.ttf --text ABC --confirm-license` exports a licensed SFNT subset. Windows packages install the CLI toolkit; Android APK provides local preview, not system fonts. No signed release or device acceptance claimed.

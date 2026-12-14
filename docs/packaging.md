@@ -13,3 +13,6 @@ Use a trusted local font and the actual license. These builders are unsigned, do
 - Debian/RPM removal: use the native package manager with the generated cryofont package name; confirm package ownership first.
 
 Sources: [Apple font payload](https://developer.apple.com/documentation/devicemanagement/font), [fontTools](https://fonttools.readthedocs.io/en/latest/ttLib/ttFont.html).
+
+## v0.3 candidates
+Windows x64: Python 3.12, WiX 4/5, run installers/windows/build.ps1; EXE/MSI installs CLI only; user-confirmed font viewer, remove CLI via Apps & Features. Android: see [APK project](../android/README.md). Arch: [PKGBUILD](../installers/arch/PKGBUILD) requires an audited local archive and verified SHA256, replace placeholder before makepkg. Nix: `nix-build installers/nix/default.nix` (pin nixpkgs for reproducibility). FreeBSD: `python3 installers/freebsd/build_pkg.py font.ttf LICENSE.txt font.pkg --confirm-redistribution` requires pkg. These are unverified candidate recipes, not released packages. Do not redistribute until licensing is resolved.
