@@ -1,0 +1,90 @@
+name: Native platform acceptance (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target (one at a time)
+        required: true
+        type: choice
+        options: [windows, android, arch, nix, alpine, freebsd]
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: inputs.target == 'windows'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet tool install --global wix --version 5.0.2
+      - run: ./installers/windows/build.ps1
+      - run: ./tests/acceptance/windows.ps1
+  android:
+    if: inputs.target == 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v4
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;34.0.0"
+      - run: gradle -p android :app:assembleDebug --no-daemon
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          script: bash tests/acceptance/android.sh
+  arch:
+    if: inputs.target == 'arch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/source:ro" archlinux:base-devel bash /source/tests/acceptance/arch.sh
+  alpine:
+    if: inputs.target == 'alpine'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -v "$PWD:/source:ro" alpine:3.21 sh /source/tests/acceptance/alpine.sh
+  nix:
+    if: inputs.target == 'nix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          nix_path: nixpkgs=channel:nixos-25.05
+      - run: nix-build installers/nix/default.nix
+      - run: ./result/bin/cryofont --help
+  freebsd:
+    if: inputs.target == 'freebsd'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vmactions/freebsd-vm@v1
+        with:
+          usesh: true
+          prepare: pkg install -y python3 py311-fonttools
+          run: python3 tests/acceptance/freebsd.py

@@ -1,7 +1,7 @@
 { pkgs ? import <nixpkgs> {} }:
 pkgs.python3Packages.buildPythonApplication {
   pname = "cryopg-fontslab";
-  version = "0.3.0";
+  version = "0.5.0";
   src = ../..;
   pyproject = true;
   build-system = [ pkgs.python3Packages.setuptools ];

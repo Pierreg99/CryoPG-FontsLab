@@ -2,35 +2,105 @@
 const el=id=>document.getElementById(id);
 const arity={M:2,L:2,Q:4,C:6,Z:0};
 const records=new Map();
-function read(){
- const cmds=JSON.parse(el("commands").value);
+let pairs=[], drag=null, importRevision=0;
+const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+const scalar=v=>integer(v,32,0x10ffff)&&!(v>=0xd800&&v<=0xdfff);
+const familyOK=v=>typeof v==="string"&&/^[A-Za-z0-9 -]{1,48}$/.test(v)&&/[A-Za-z0-9]/.test(v);
+function validate(cmds,closed=false){
  if(!Array.isArray(cmds)||cmds.length>1024)throw Error("Invalid command count");
  let open=false,segments=0;
  for(const c of cmds){
-  if(!Array.isArray(c)||!Object.hasOwn(arity,c[0])||c.length!==arity[c[0]]+1||!c.slice(1).every(v=>Number.isInteger(v)&&v>=-2048&&v<=2048))throw Error("Invalid command");
+  if(!Array.isArray(c)||!Object.hasOwn(arity,c[0])||c.length!==arity[c[0]]+1||!c.slice(1).every(v=>integer(v,-2048,2048)))throw Error("Invalid command");
   if(c[0]==="M"){if(open)throw Error("Close contour first");open=true;segments=0;}
   else if(!open)throw Error("Start with M");
   else if(c[0]==="Z"){if(segments<2)throw Error("Need two segments");open=false;}
   else segments++;
  }
- return {cmds,open};
+ if(closed&&open)throw Error("Close contours first");
+ return cmds;
 }
+const read=()=>validate(JSON.parse(el("commands").value));
+function update(cmds){el("commands").value=JSON.stringify(cmds,null,2);preview();}
 function preview(){
- const {cmds}=read();
+ const cmds=read();
  el("shape").setAttribute("d",cmds.map(c=>c.join(" ")).join(" "));
  el("handles").replaceChildren();
- for(const c of cmds)for(let i=1;i<c.length;i+=2){
+ for(const [j,c] of cmds.entries())for(let i=1;i<c.length;i+=2){
   const node=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  node.setAttribute("cx",c[i]);node.setAttribute("cy",c[i+1]);node.setAttribute("r",8);el("handles").append(node);
+  node.setAttribute("cx",c[i]);node.setAttribute("cy",c[i+1]);node.setAttribute("r",14);
+  node.setAttribute("fill",i===c.length-2?"#67e8f9":"#fbbf24");
+  node.setAttribute("tabindex","0");node.setAttribute("aria-label","Command "+(j+1)+" point "+((i+1)/2));
+  node.dataset.command=j;node.dataset.point=i;node.style.cursor="grab";
+  node.addEventListener("keydown",event=>{
+   const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];if(!delta)return;
+   event.preventDefault();const p=read(),step=event.shiftKey?10:1;
+   p[j][i]=clamp(p[j][i]+delta[0]*step);p[j][i+1]=clamp(p[j][i+1]+delta[1]*step);update(p);
+   el("handles").querySelector('[data-command="'+j+'"][data-point="'+i+'"]')?.focus();
+  });
+  el("handles").append(node);
  }
 }
+const clamp=v=>Math.max(-2048,Math.min(2048,Math.round(v)));
+const canvas=el("canvas");
+canvas.addEventListener("pointerdown",event=>{
+ const target=event.target;
+ if(drag||target.dataset.command===undefined||event.button!==0)return;
+ event.preventDefault();
+ drag={id:event.pointerId,j:Number(target.dataset.command),i:Number(target.dataset.point),before:read()};
+ canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove",event=>{
+ if(!drag||drag.id!==event.pointerId)return;
+ const matrix=el("handles").getScreenCTM();if(!matrix)return;
+ const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+ const cmds=read();cmds[drag.j][drag.i]=clamp(point.x);cmds[drag.j][drag.i+1]=clamp(point.y);update(cmds);
+});
+canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId)drag=null;});
+canvas.addEventListener("pointercancel",event=>{if(drag?.id===event.pointerId){const before=drag.before;drag=null;update(before);}});
+canvas.addEventListener("lostpointercapture",()=>{drag=null;});
 function action(fn){return ()=>{try{fn();el("status").textContent="OK";}catch(e){el("status").textContent=e.message;}};}
-function sync(){el("glyphs").replaceChildren();for(const n of records.keys()){const o=document.createElement("option");o.value=n;o.textContent="U+"+n.toString(16).toUpperCase();el("glyphs").append(o);}}
-el("append").onclick=action(()=>{const {cmds}=read();const op=el("op").value;const raw=el("points").value.trim();const vals=raw?raw.split(/\s+/).map(Number):[];if(vals.length!==arity[op]||!vals.every(v=>Number.isInteger(v)&&v>=-2048&&v<=2048))throw Error("Wrong coordinates");const previous=el("commands").value;el("commands").value=JSON.stringify([...cmds,[op,...vals]],null,2);try{preview();}catch(e){el("commands").value=previous;throw e;}});
-el("undo").onclick=action(()=>{const {cmds}=read();cmds.pop();el("commands").value=JSON.stringify(cmds,null,2);preview();});
+function sync(){
+ el("glyphs").replaceChildren();
+ for(const n of [...records.keys()].sort((a,b)=>a-b)){const o=document.createElement("option");o.value=n;o.textContent="U+"+n.toString(16).toUpperCase()+" · "+String.fromCodePoint(n);el("glyphs").append(o);}
+ el("pairs").textContent=pairs.map(p=>"U+"+p.left.toString(16)+" / U+"+p.right.toString(16)+" : "+p.value).join("\n");
+}
+function checkRecord(g){
+ if(!g||!scalar(g.codepoint)||!integer(g.advance,1,2048))throw Error("Invalid glyph");
+ return {codepoint:g.codepoint,advance:g.advance,commands:validate(g.commands,true)};
+}
+function checkPairs(list,glyphs){
+ if(!Array.isArray(list)||list.length>4096)throw Error("Invalid kerning list");
+ const seen=new Set();
+ return list.map(p=>{if(!p||!glyphs.has(p.left)||!glyphs.has(p.right)||!integer(p.value,-2048,2048))throw Error("Invalid kerning pair");const k=p.left+":"+p.right;if(seen.has(k))throw Error("Duplicate kerning pair");seen.add(k);return {left:p.left,right:p.right,value:p.value};});
+}
+function loadGlyph(g){el("code").value=g.codepoint;el("advance").value=g.advance;update(g.commands);}
+function project(){
+ const family=el("family").value;
+ if(!familyOK(family)||!records.size)throw Error("Valid family and at least one saved glyph required");
+ return {family,glyphs:[...records.values()],kerning:pairs};
+}
+el("append").onclick=action(()=>{const cmds=read(),op=el("op").value,raw=el("points").value.trim(),vals=raw?raw.split(/\s+/).map(Number):[];const next=[...cmds,[op,...vals]];validate(next);update(next);});
+el("undo").onclick=action(()=>{const cmds=read();cmds.pop();update(cmds);});
 el("preview").onclick=action(preview);
-el("new").onclick=action(()=>{el("commands").value="[]";preview();});
-el("save").onclick=action(()=>{const {cmds,open}=read();const code=Number(el("code").value),advance=Number(el("advance").value);if(open||!Number.isInteger(code)||code<32||code>0x10ffff||(code>=0xd800&&code<=0xdfff)||!Number.isInteger(advance)||advance<1||advance>2048)throw Error("Close contours and validate Unicode/advance");if(!records.has(code)&&records.size>=256)throw Error("256 glyph limit");records.set(code,{codepoint:code,advance,commands:cmds});sync();});
-el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));if(!g)throw Error("No saved glyph");el("code").value=g.codepoint;el("advance").value=g.advance;el("commands").value=JSON.stringify(g.commands,null,2);preview();});
-el("export").onclick=action(()=>{if(!records.size)throw Error("Save at least one glyph");const family=el("family").value;if(!/^[A-Za-z0-9 -]{1,48}$/.test(family)||!/[A-Za-z0-9]/.test(family))throw Error("Invalid family");const url=URL.createObjectURL(new Blob([JSON.stringify({family,glyphs:[...records.values()]},null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="font-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+el("new").onclick=action(()=>update([]));
+el("save").onclick=action(()=>{const g=checkRecord({codepoint:Number(el("code").value),advance:Number(el("advance").value),commands:read()});if(!records.has(g.codepoint)&&records.size>=256)throw Error("256 glyph limit");records.set(g.codepoint,g);sync();el("glyphs").value=g.codepoint;});
+el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));if(!g)throw Error("No saved glyph");loadGlyph(g);});
+el("delete").onclick=action(()=>{const n=Number(el("glyphs").value);if(!records.delete(n))throw Error("No saved glyph");pairs=pairs.filter(p=>p.left!==n&&p.right!==n);sync();});
+el("kernSave").onclick=action(()=>{const p={left:Number(el("left").value),right:Number(el("right").value),value:Number(el("kern").value)};if(!records.has(p.left)||!records.has(p.right)||!integer(p.value,-2048,2048))throw Error("Save both glyphs and enter valid adjustment");const next=pairs.filter(q=>q.left!==p.left||q.right!==p.right);if(p.value!==0)next.push(p);pairs=checkPairs(next,records);sync();});
+el("export").onclick=action(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(project(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="font-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+el("import").addEventListener("change",async()=>{
+ const revision=++importRevision,file=el("import").files[0];if(!file)return;
+ try{
+  if(file.size>4*1024*1024)throw Error("Project exceeds 4 MiB");
+  const p=JSON.parse(await file.text());
+  if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
+  const next=new Map();
+  for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
+  const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
+  if(revision!==importRevision)return;
+  records.clear();for(const [n,g] of next)records.set(n,g);
+  pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);el("status").textContent="Project imported";
+ }catch(e){if(revision===importRevision)el("status").textContent=e.message;}
+ finally{if(revision===importRevision)el("import").value="";}
+});
 action(preview)();

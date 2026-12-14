@@ -110,3 +110,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 
 ## v0.4 work and evidence
 18/19: prior Windows native build job passed and combined artifact exists, individual file inspection unavailable. 44: Android source present, prior build failed on missing sdkmanager; SDK setup correction pending new CI. 60: vector command editing plus TTF generator source; 87: Python SBOM workflow, hash-pinned lock open; 88: Docker isolation candidate, cross-platform sandbox open. Phase states unchanged pending acceptance. See evidence-v04.md.
+
+## v0.5 candidates
+057 browser test; 060 drag/keyboard editor, library, import and GPOS kerning; 026/035/036 desktop acceptance workflows; 045 emulator smoke; 028/029/030 native package test recipes. All new acceptance gates require exact SHA results. Prior PR #4 MSI/EXE/APK build success and macOS pending recorded in evidence-v05.md. Phase states unchanged until review.
