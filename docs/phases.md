@@ -118,3 +118,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 057 automatic studio workflow push trigger; 058 SFNT fvar axis discovery; 059 two-font comparison; 060 outline undo/redo and local project persistence; 020 MSI toolkit install/remove test chained after browser. 045/028/029/030 remain manual target acceptance, not executed. Prior macOS queue and absent studio runs recorded in evidence-v06.md. No phase promoted without evidence.
 
 057 browser routing and regression tests; 058 SFNT fvar controls; 059 dual preview; 060 outline undo/redo and local project storage; 020/045 native acceptance routing; 091 bilingual studio exercises. Existing states preserved until evidence review. See evidence-v06.md.
+
+## v0.7 work wave
+026 DEB installation/removal accepted on v0.6 conflict-resolution SHA; 057 Chromium accepted on that SHA; 020 MSI unsigned toolkit install/uninstall accepted on ed15cd3 (not full signed/transaction rollback). New WOFF2 manifest and project history pending current SHA tests. 045 Android first staged acceptance; 028/029/030 remain open. See evidence-v07.md.

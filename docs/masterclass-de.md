@@ -38,3 +38,6 @@ Nur vertrauenswürdige Fonts verwenden. Font-Parsing ist keine Sicherheits-Sandb
 5. `node tests/test_axes.cjs`; `python -m unittest discover -s tests -v`; Playwright installieren und `python tests/browser/test_vector.py` sowie `python tests/browser/test_compare.py` ausführen. Abnahme: echte Protokolle, keine bloßen Testdateien.
 6. Native Workflow-Matrix aus [Plattformabnahme](platform-acceptance.md) einzeln auf isolierten Hosts ausführen. Paketbau, Installation, Entfernung, Geräte und Signierung getrennt protokollieren.
 7. Release-Gate: Lizenz, SBOM, Parser-Risiko, native Signaturen, Rollback und exakte Commit-Nachweise prüfen. Keine Veröffentlichung ohne Freigabe.
+
+### WOFF2 und Projektverlauf
+`cryofont-tools axes-manifest MyFont.woff2 axes.json` erzeugt lokale Achsenmetadaten. Lade WOFF2 und JSON in Studio, teste einen falschen Hash. Prüfe Undo/Redo für Kerning, Glyphenlöschung, Import und Konturen. Lokale Speicherlöschungen und Dateiexporte sind nicht rückgängig zu machen. Abnahme nur anhand des aktuellen CI-Protokolls.
