@@ -1,0 +1,35 @@
+name: Studio and desktop acceptance
+on:
+  pull_request:
+    paths: ['studio/**','fontslab*.py','tests/**','.github/workflows/studio-acceptance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'playwright==1.51.0'
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser/test_vector.py
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: python tests/acceptance/desktop.py
+      - if: runner.os == 'Linux'
+        run: bash tests/acceptance/deb.sh

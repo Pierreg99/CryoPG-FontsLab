@@ -1,0 +1,3 @@
+# v0.5 evidence / Nachweise
+Baseline PR #4 commit 4db0642e70be5e898e4290373123dbdc0d6212d6: ten successful jobs (Ubuntu/Windows twice, SBOM/container twice, native Windows/Android). macOS jobs 152043121255 and 152043245495 still queued at recheck; no macOS failure shown. PR #4 merged externally into 210e0a6169f865dabab6dd590b32dabddf4e6b65.
+New editor and platform acceptance tests are source changes until their exact-commit executions return. Automatic browser and desktop acceptance; heavier Windows MSI rollback, Android emulator, Arch, Nix, Alpine and FreeBSD acceptance are manually dispatched one target at a time. No release, production signature, device or package acceptance inferred.

@@ -4,6 +4,7 @@ import io
 import json
 from pathlib import Path
 from fontTools.fontBuilder import FontBuilder
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.pens.cu2quPen import Cu2QuPen
 from fontslab import write_new
@@ -82,6 +83,18 @@ def generate(project,output):
                        "fullName":family+" Regular","psName":ps})
     fb.setupOS2(sTypoAscender=800,sTypoDescender=-200,usWinAscent=2048,usWinDescent=2048)
     fb.setupPost()
+    pairs=project.get("kerning",[])
+    if not isinstance(pairs,list) or len(pairs)>4096: raise ValueError("Invalid kerning list")
+    seen=set(); positions=[]
+    for pair in pairs:
+        if not isinstance(pair,dict): raise ValueError("Kerning pair object required")
+        left=pair.get("left"); right=pair.get("right"); value=pair.get("value")
+        if type(left) is not int or type(right) is not int or left not in cmap or right not in cmap or type(value) is not int or not -2048<=value<=2048 or (left,right) in seen:
+            raise ValueError("Invalid or duplicate kerning pair")
+        seen.add((left,right))
+        positions.append("pos %s %s %d;"%(cmap[left],cmap[right],value))
+    if positions:
+        addOpenTypeFeaturesFromString(fb.font,"languagesystem DFLT dflt; languagesystem latn dflt; feature kern { "+" ".join(positions)+" } kern;")
     buf=io.BytesIO()
     fb.save(buf)
     write_new(output,buf.getvalue())

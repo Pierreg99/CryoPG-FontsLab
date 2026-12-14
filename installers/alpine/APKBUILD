@@ -1,0 +1,19 @@
+# Local CI-only toolkit package recipe. Distribution license still unresolved.
+pkgname=cryopg-fontslab
+pkgver=0.5.0
+pkgrel=0
+pkgdesc="Local font engineering toolkit"
+url="https://github.com/Pierreg99/CryoPG-FontsLab"
+arch="noarch"
+license="custom"
+depends="python3 py3-fonttools py3-brotli"
+makedepends="py3-build py3-installer py3-setuptools py3-wheel"
+source="$pkgname-$pkgver.tar.gz"
+builddir="$srcdir/$pkgname-$pkgver"
+options="!check"
+build() {
+ python3 -m build --wheel --no-isolation
+}
+package() {
+ python3 -m installer --destdir="$pkgdir" dist/*.whl
+}
