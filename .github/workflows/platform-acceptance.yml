@@ -1,8 +1,8 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/freebsd-recovery-v07']
-    paths: ['.github/workflows/platform-acceptance.yml', 'tests/acceptance/freebsd.py', 'tests/acceptance/freebsd-env.sh', 'installers/freebsd/**']
+    branches: ['astra/version-alignment-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'installers/arch/**', 'tests/acceptance/arch.sh', 'pyproject.toml']
   workflow_dispatch:
     inputs:
       target:
@@ -56,7 +56,7 @@ jobs:
           target: default
           script: bash tests/acceptance/android.sh
   arch:
-    if: inputs.target == 'arch'
+    if: github.event_name == 'push' || inputs.target == 'arch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -80,7 +80,7 @@ jobs:
           nix_path: nixpkgs=channel:nixos-25.05
       - run: bash tests/acceptance/nix.sh
   freebsd:
-    if: github.event_name == 'push' || inputs.target == 'freebsd'
+    if: inputs.target == 'freebsd'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

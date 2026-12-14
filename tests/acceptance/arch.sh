@@ -4,13 +4,15 @@ set -euo pipefail
 pacman -Syu --noconfirm --needed python python-fonttools python-brotli python-build python-installer python-setuptools python-wheel
 useradd -m builder
 work=/home/builder/work
-mkdir -p "$work/cryopg-fontslab-0.6.0"
-cp -R /source/. "$work/cryopg-fontslab-0.6.0/"
-rm -rf "$work/cryopg-fontslab-0.6.0/.git"
+version=$(sed -n 's/^pkgver=//p' /source/installers/arch/PKGBUILD)
+test -n "$version"
+mkdir -p "$work/cryopg-fontslab-$version"
+cp -R /source/. "$work/cryopg-fontslab-$version/"
+rm -rf "$work/cryopg-fontslab-$version/.git"
 cd "$work"
-tar czf cryopg-fontslab-0.6.0.tar.gz cryopg-fontslab-0.6.0
+tar czf cryopg-fontslab-$version.tar.gz cryopg-fontslab-$version
 cp /source/installers/arch/PKGBUILD .
-sed -i "s/REPLACE_WITH_VERIFIED_SOURCE_SHA256/$(sha256sum cryopg-fontslab-0.6.0.tar.gz | cut -d' ' -f1)/" PKGBUILD
+sed -i "s/REPLACE_WITH_VERIFIED_SOURCE_SHA256/$(sha256sum cryopg-fontslab-$version.tar.gz | cut -d' ' -f1)/" PKGBUILD
 chown -R builder:builder "$work"
 runuser -u builder -- makepkg --noconfirm
 pkg=$(find "$work" -maxdepth 1 -name '*.pkg.tar.zst' -print -quit)

@@ -4,3 +4,5 @@ Vector page: undo/redo applies to current outline geometry (including drag and k
 
 ## v0.7 work wave
 For WOFF2: `cryofont-tools axes-manifest MyFont.woff2 axes.json`, load font and matching manifest in Studio A/B. The SDK extracts actual fvar data; browser checks SHA-256 correspondence. A hash is not a signature, and this is not standalone browser WOFF2 parsing. Use trusted fonts and manifests on localhost. Project undo/redo now includes saved glyphs, kerning, family, metrics, current contour and imports; bounded memory history, not reversible file exports or storage deletes. Package version remains 0.6.0 for this wave until all package recipes are aligned.
+
+Toolkit 0.7.0 version alignment is a candidate, not a published release. See evidence-v07.md for subsequent native gates.

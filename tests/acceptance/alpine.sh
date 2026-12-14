@@ -5,11 +5,13 @@ apk add --no-cache alpine-sdk python3 py3-fonttools py3-brotli py3-build py3-ins
 adduser -D builder
 addgroup builder abuild
 work=/home/builder/work
-mkdir -p "$work/cryopg-fontslab-0.6.0"
-cp -R /source/. "$work/cryopg-fontslab-0.6.0/"
-rm -rf "$work/cryopg-fontslab-0.6.0/.git"
+version=$(sed -n 's/^pkgver=//p' /source/installers/alpine/APKBUILD)
+test -n "$version"
+mkdir -p "$work/cryopg-fontslab-$version"
+cp -R /source/. "$work/cryopg-fontslab-$version/"
+rm -rf "$work/cryopg-fontslab-$version/.git"
 cd "$work"
-tar czf cryopg-fontslab-0.6.0.tar.gz cryopg-fontslab-0.6.0
+tar czf cryopg-fontslab-$version.tar.gz cryopg-fontslab-$version
 cp /source/installers/alpine/APKBUILD .
 chown -R builder:builder "$work"
 su builder -c "cd '$work' && abuild-keygen -an"
