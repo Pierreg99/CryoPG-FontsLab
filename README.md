@@ -61,3 +61,6 @@ Conversion preserves outline type; no TTF-to-CFF transformation. Font parsing is
 
 ## Toolkit v0.7.0 candidate
 Python, Arch, Alpine, Nix, MSI and Android version metadata aligned. All historical native gates documented; fresh candidate builds are pending sequential acceptance. Generated font packages have independent versions. [Evidence](docs/evidence-v07.md) · [Autonomous delivery](docs/autonomous-delivery.md).
+
+### Format and security wave
+`cryofont-security sanitize trusted.woff2 clean.ttf --confirm-license` (local native OTS required); generated TTC indexed-face regression and bounded synthetic performance measurements. See [security gates](docs/security.md) and [evidence](docs/evidence-v07.md). New acceptance requires exact CI results.

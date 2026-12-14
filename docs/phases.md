@@ -138,3 +138,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining or on
 Windows native builds: v0.4 PR #4 native run 49398987728; DEB/Chromium/WOFF2/history: PR #9 run 49417177905; Android: 49417177824; Arch: 49418366592; Nix: 49418554200; Alpine: 49419037376; subsetting: Nix installCheckPhase. See evidence-v07.md and prior evidence. 020 signed install/remove, 030 FreeBSD, 087 full lock/SBOM, 088 comprehensive isolation, 097 complete CI, 098 signing, 099 hardware and 100 release approval remain open. No version release inferred.
 
 FreeBSD historical phase 030: native generated font PKG accepted in run 49420766643 job 152120274588. Toolkit 0.7.0 candidate revalidation is separate.
+
+## Format wave candidates
+067 indexed TTC regression, 069 native OTS integration, 070 bounded synthetic benchmark implemented; acceptance pending exact-SHA tests. 089 malformed truncation smoke cases do not constitute full fuzzing. All previously accepted historical gates preserved.

@@ -15,7 +15,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install .
+      - name: Install native OTS (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y opentype-sanitizer
       - run: python -m unittest discover -s tests -v
+        env:
+          CRYOFONT_REQUIRE_OTS: ${{ runner.os == 'Linux' && '1' || '0' }}
+      - name: Bounded format benchmark
+        if: runner.os == 'Linux'
+        run: python tests/benchmark_formats.py
       - run: cryofont --help
       - run: cryofont-tools --help
       - run: python -m pip wheel --no-deps . -w dist
