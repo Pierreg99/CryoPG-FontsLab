@@ -18,6 +18,8 @@ jobs:
           dotnet-version: '8.0.x'
       - run: dotnet tool install --global wix --version 5.0.2
       - run: ./installers/windows/build.ps1
+      - name: MSI install and uninstall smoke
+        run: ./tests/acceptance/windows.ps1
       - name: Verify native candidate files
         shell: pwsh
         run: |

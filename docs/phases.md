@@ -113,3 +113,6 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining. All 
 
 ## v0.5 candidates
 057 browser test; 060 drag/keyboard editor, library, import and GPOS kerning; 026/035/036 desktop acceptance workflows; 045 emulator smoke; 028/029/030 native package test recipes. All new acceptance gates require exact SHA results. Prior PR #4 MSI/EXE/APK build success and macOS pending recorded in evidence-v05.md. Phase states unchanged until review.
+
+## v0.6 work
+058 SFNT fvar controls; 059 two local font slots; 060 bounded history and local project persistence; 057 browser acceptance in primary CI; 020 MSI unsigned installation/removal smoke candidate. No phase status promoted pending exact-SHA evidence.

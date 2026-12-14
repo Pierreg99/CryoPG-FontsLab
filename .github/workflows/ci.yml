@@ -1,5 +1,5 @@
 name: FontsLab CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -24,7 +24,24 @@ jobs:
       - run: cryofont-security --help
       - run: cryofont-generate --help
       - run: node --check studio/vector.js
+      - run: node tests/test_font_axes.js
       - uses: actions/upload-artifact@v4
         with:
           name: fontslab-wheel-${{ matrix.os }}
           path: dist/*.whl
+
+  studio-linux-acceptance:
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install . 'playwright==1.51.0'
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/browser/test_vector.py
+      - run: python tests/browser/test_studio.py
+      - run: python tests/acceptance/desktop.py
+      - run: bash tests/acceptance/deb.sh

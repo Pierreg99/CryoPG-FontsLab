@@ -7,9 +7,9 @@
 <label>Saved glyphs <select id="glyphs"></select></label><button id="load">Load saved glyph</button> <button id="delete">Delete saved glyph</button><label>Import project JSON <input type="file" id="import" accept=".json,application/json"></label><h2>Pair kerning</h2><label>Left Unicode <input id="left" type="number" value="65"></label><label>Right Unicode <input id="right" type="number" value="86"></label><label>Adjustment (font units; 0 deletes) <input id="kern" type="number" value="-80"></label><button id="kernSave">Save kerning pair</button><pre id="pairs"></pre>
 <label>Operation <select id="op"><option>M</option><option>L</option><option>Q</option><option>C</option><option>Z</option></select></label>
 <label>Coordinates (space separated; control points first)<input id="points" placeholder="100 100"></label>
-<button id="append">Append</button> <button id="undo">Undo last</button>
+<button id="append">Append</button> <button id="undo">Undo</button> <button id="redo">Redo</button>
 <label>Editable path JSON <textarea id="commands" rows="8">[["M",100,0],["L",400,700],["Q",450,800,500,700],["L",750,0],["Z"]]</textarea></label>
-<button id="preview">Preview path</button> <button id="export">Export font project JSON</button>
+<button id="preview">Preview path</button> <button id="export">Export font project JSON</button> <button id="saveLocal">Save project locally</button> <button id="restoreLocal">Restore local project</button> <button id="clearLocal">Clear saved project</button><p>Local storage is browser/origin specific; export JSON for durable backups. Font files are not stored.</p>
 <p id="status" role="status"></p>
 <svg id="canvas" style="touch-action:none;max-height:680px" viewBox="-100 -1000 1300 1300" width="100%" aria-label="Vector glyph preview" role="img"><path d="M-100 0H1200" stroke="#64748b"/><g transform="scale(1,-1)"><path id="shape" fill="#67e8f9" fill-opacity=".4" stroke="#67e8f9" stroke-width="4"/><g id="handles" fill="#fbbf24"/></g></svg>
 <p>Export JSON and use cryofont-generate project.json original.ttf --confirm-original. Drag points or use arrow keys (Shift = 10 units); pair kerning is written into the generated font. No hinting or shaping editor.</p><a href="glyph.html">Pixel sketcher</a> · <a href="index.html">Font Studio</a>

@@ -3,6 +3,13 @@ const el=id=>document.getElementById(id);
 const arity={M:2,L:2,Q:4,C:6,Z:0};
 const records=new Map();
 let pairs=[], drag=null, importRevision=0;
+const history=[],future=[];let current=null;
+const STORAGE="cryopg-vector-project-v1";
+function snapshot(){return JSON.stringify({family:el("family").value,code:el("code").value,advance:el("advance").value,commands:read(),glyphs:[...records.values()],kerning:pairs});}
+function commitHistory(){const next=snapshot();if(current===next)return;if(current!==null){history.push(current);if(history.length>50)history.shift();}current=next;future.length=0;}
+function restoreSnapshot(raw){const p=JSON.parse(raw);records.clear();for(const g of p.glyphs)records.set(g.codepoint,g);pairs=p.kerning;el("family").value=p.family;el("code").value=p.code;el("advance").value=p.advance;sync();update(p.commands);current=raw;}
+function undo(){if(!history.length)throw Error("Nothing to undo");future.push(current);restoreSnapshot(history.pop());}
+function redo(){if(!future.length)throw Error("Nothing to redo");history.push(current);restoreSnapshot(future.pop());}
 const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
 const scalar=v=>integer(v,32,0x10ffff)&&!(v>=0xd800&&v<=0xdfff);
 const familyOK=v=>typeof v==="string"&&/^[A-Za-z0-9 -]{1,48}$/.test(v)&&/[A-Za-z0-9]/.test(v);
@@ -34,7 +41,7 @@ function preview(){
   node.addEventListener("keydown",event=>{
    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];if(!delta)return;
    event.preventDefault();const p=read(),step=event.shiftKey?10:1;
-   p[j][i]=clamp(p[j][i]+delta[0]*step);p[j][i+1]=clamp(p[j][i+1]+delta[1]*step);update(p);
+   p[j][i]=clamp(p[j][i]+delta[0]*step);p[j][i+1]=clamp(p[j][i+1]+delta[1]*step);update(p);commitHistory();
    el("handles").querySelector('[data-command="'+j+'"][data-point="'+i+'"]')?.focus();
   });
   el("handles").append(node);
@@ -55,10 +62,10 @@ canvas.addEventListener("pointermove",event=>{
  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
  const cmds=read();cmds[drag.j][drag.i]=clamp(point.x);cmds[drag.j][drag.i+1]=clamp(point.y);update(cmds);
 });
-canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId)drag=null;});
+canvas.addEventListener("pointerup",event=>{if(drag?.id===event.pointerId){drag=null;commitHistory();}});
 canvas.addEventListener("pointercancel",event=>{if(drag?.id===event.pointerId){const before=drag.before;drag=null;update(before);}});
 canvas.addEventListener("lostpointercapture",()=>{drag=null;});
-function action(fn){return ()=>{try{fn();el("status").textContent="OK";}catch(e){el("status").textContent=e.message;}};}
+function action(fn,track=true){return ()=>{try{fn();if(track)commitHistory();el("status").textContent="OK";}catch(e){el("status").textContent=e.message;}};}
 function sync(){
  el("glyphs").replaceChildren();
  for(const n of [...records.keys()].sort((a,b)=>a-b)){const o=document.createElement("option");o.value=n;o.textContent="U+"+n.toString(16).toUpperCase()+" · "+String.fromCodePoint(n);el("glyphs").append(o);}
@@ -80,7 +87,9 @@ function project(){
  return {family,glyphs:[...records.values()],kerning:pairs};
 }
 el("append").onclick=action(()=>{const cmds=read(),op=el("op").value,raw=el("points").value.trim(),vals=raw?raw.split(/\s+/).map(Number):[];const next=[...cmds,[op,...vals]];validate(next);update(next);});
-el("undo").onclick=action(()=>{const cmds=read();cmds.pop();update(cmds);});
+el("undo").onclick=action(undo,false);
+el("redo").onclick=action(redo,false);
+for(const id of ["family","code","advance","commands"])el(id).addEventListener("change",()=>{try{preview();commitHistory();}catch(e){el("status").textContent=e.message;}});
 el("preview").onclick=action(preview);
 el("new").onclick=action(()=>update([]));
 el("save").onclick=action(()=>{const g=checkRecord({codepoint:Number(el("code").value),advance:Number(el("advance").value),commands:read()});if(!records.has(g.codepoint)&&records.size>=256)throw Error("256 glyph limit");records.set(g.codepoint,g);sync();el("glyphs").value=g.codepoint;});
@@ -88,18 +97,21 @@ el("load").onclick=action(()=>{const g=records.get(Number(el("glyphs").value));i
 el("delete").onclick=action(()=>{const n=Number(el("glyphs").value);if(!records.delete(n))throw Error("No saved glyph");pairs=pairs.filter(p=>p.left!==n&&p.right!==n);sync();});
 el("kernSave").onclick=action(()=>{const p={left:Number(el("left").value),right:Number(el("right").value),value:Number(el("kern").value)};if(!records.has(p.left)||!records.has(p.right)||!integer(p.value,-2048,2048))throw Error("Save both glyphs and enter valid adjustment");const next=pairs.filter(q=>q.left!==p.left||q.right!==p.right);if(p.value!==0)next.push(p);pairs=checkPairs(next,records);sync();});
 el("export").onclick=action(()=>{const url=URL.createObjectURL(new Blob([JSON.stringify(project(),null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="font-project.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+function applyProject(p){
+ if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
+ const next=new Map();for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
+ const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
+ records.clear();for(const [n,g] of next)records.set(n,g);pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);commitHistory();
+}
+el("saveLocal").onclick=action(()=>{const data=JSON.stringify(project());if(new Blob([data]).size>4*1024*1024)throw Error("Project exceeds 4 MiB");localStorage.setItem(STORAGE,data);});
+el("restoreLocal").onclick=action(()=>{const data=localStorage.getItem(STORAGE);if(!data)throw Error("No saved project");if(new Blob([data]).size>4*1024*1024)throw Error("Project exceeds 4 MiB");applyProject(JSON.parse(data));});
+el("clearLocal").onclick=action(()=>localStorage.removeItem(STORAGE),false);
 el("import").addEventListener("change",async()=>{
  const revision=++importRevision,file=el("import").files[0];if(!file)return;
  try{
   if(file.size>4*1024*1024)throw Error("Project exceeds 4 MiB");
   const p=JSON.parse(await file.text());
-  if(!p||!familyOK(p.family)||!Array.isArray(p.glyphs)||!p.glyphs.length||p.glyphs.length>256)throw Error("Invalid project");
-  const next=new Map();
-  for(const item of p.glyphs){const g=checkRecord(item);if(next.has(g.codepoint))throw Error("Duplicate glyph");next.set(g.codepoint,g);}
-  const nextPairs=checkPairs(p.kerning===undefined?[]:p.kerning,next);
-  if(revision!==importRevision)return;
-  records.clear();for(const [n,g] of next)records.set(n,g);
-  pairs=nextPairs;el("family").value=p.family;sync();const g=records.values().next().value;el("glyphs").value=g.codepoint;loadGlyph(g);el("status").textContent="Project imported";
+  if(revision!==importRevision)return;applyProject(p);el("status").textContent="Project imported";
  }catch(e){if(revision===importRevision)el("status").textContent=e.message;}
  finally{if(revision===importRevision)el("import").value="";}
 });
