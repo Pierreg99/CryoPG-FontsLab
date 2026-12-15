@@ -67,3 +67,6 @@ Python, Arch, Alpine, Nix, MSI and Android version metadata aligned. All histori
 
 ### Dependency evidence
 Linux/Python 3.12 runtime wheel lock and offline replay candidate: [Security gates](docs/security.md) · [Evidence](docs/evidence-v07.md). Full release SBOM remains open.
+
+### Bounded security wave
+[Threat model / Bedrohungsmodell](docs/threat-model.md) · [Runtime lock](requirements/runtime-linux-py312.lock) · [Security evidence](docs/evidence-v07.md). Linux-only metadata isolation and deterministic mutation smoke candidate; no security certification.

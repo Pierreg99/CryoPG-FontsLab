@@ -6,11 +6,8 @@ python -c 'import sys; assert sys.version_info[:2]==(3,12)'
 mkdir -p .wheelhouse .project-wheel
 pins=requirements/runtime-linux-py312.in
 lock=requirements/runtime-linux-py312.lock
-if [[ -f "$lock" ]]; then
-  python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r "$lock" -d .wheelhouse
-else
-  python -m pip --isolated download --only-binary=:all: --no-deps -r "$pins" -d .wheelhouse
-fi
+test -s "$lock"
+python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes -r "$lock" -d .wheelhouse
 python security/runtime_lock.py lock "$pins" .wheelhouse "$lock" runtime-wheel-hashes.json
 python -m venv .runtime
 .runtime/bin/python -m pip --isolated install --no-index --find-links .wheelhouse --require-hashes -r "$lock"

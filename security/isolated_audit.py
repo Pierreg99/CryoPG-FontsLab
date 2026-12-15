@@ -3,9 +3,57 @@ import argparse
 import json
 from pathlib import Path
 import os
+import selectors
 import subprocess
 import tempfile
+import time
 import uuid
+
+MAX_OUTPUT=128*1024
+
+def read_bounded(args,timeout,limit=MAX_OUTPUT):
+    """Bound the attached client's stdout and wall clock; Linux pipe selector."""
+    deadline=time.monotonic()+timeout
+    p=subprocess.Popen(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+    try:
+        output=bytearray()
+        with selectors.DefaultSelector() as sel:
+            sel.register(p.stdout,selectors.EVENT_READ)
+            while True:
+                remaining=deadline-time.monotonic()
+                if remaining<=0 or not sel.select(remaining):
+                    raise subprocess.TimeoutExpired(args,timeout)
+                chunk=os.read(p.stdout.fileno(),min(65536,limit+1-len(output)))
+                if not chunk:break
+                output.extend(chunk)
+                if len(output)>limit:raise ValueError("Parser output exceeds limit")
+        code=p.wait(timeout=max(0,deadline-time.monotonic()))
+        if code:raise subprocess.CalledProcessError(code,args)
+        return bytes(output)
+    finally:
+        if p.poll() is None:
+            p.kill()
+            p.wait(timeout=5)
+        p.stdout.close()
+
+def container_args(name,path):
+    path=Path(path).resolve()
+    return ["docker","run","--rm","--pull=never","--name",name,"--network=none",
+            "--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
+            "--memory=256m","--memory-swap=256m","--cpus=1","--pids-limit=64",
+            "--user=65534:65534","--ipc=none","--log-driver=none",
+            "--ulimit","nofile=64:64","--ulimit","core=0:0",
+            "--mount",f"type=bind,src={path},dst=/input{path.suffix},readonly"]
+
+def run_container(name,args,timeout):
+    try:
+        return read_bounded(args,timeout)
+    except BaseException:
+        # Docker client termination alone does not stop a running container.
+        r=subprocess.run(["docker","rm","-f",name],capture_output=True,timeout=10)
+        if r.returncode and b"no such container" not in r.stderr.lower():
+            raise RuntimeError("Container cleanup failed")
+        raise
 
 def audit(font,image="cryofont-parser:local",timeout=30):
     font=Path(font)
@@ -19,20 +67,13 @@ def audit(font,image="cryofont-parser:local",timeout=30):
     with tempfile.TemporaryDirectory() as tmp:
         path=Path(tmp)/("input"+font.suffix.lower())
         path.write_bytes(data);path.chmod(0o644)
-        args=["docker","run","--rm","--pull=never","--name",name,"--network=none",
-              "--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
-              "--memory=256m","--memory-swap=256m","--cpus=1","--pids-limit=64",
-              "--user=65534:65534","--mount",f"type=bind,src={path},dst=/input{path.suffix},readonly",
-              image,"/input"+path.suffix]
-        try:
-            r=subprocess.run(args,capture_output=True,text=True,check=True,timeout=timeout)
-            return json.loads(r.stdout)
-        except subprocess.TimeoutExpired:
-            subprocess.run(["docker","rm","-f",name],capture_output=True,timeout=10,check=False)
-            raise
+        result=json.loads(run_container(name,container_args(name,path)+[image,"/input"+path.suffix],timeout))
+        if not isinstance(result,dict):raise ValueError("Invalid parser response")
+        return result
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("font",type=Path);p.add_argument("--image",default="cryofont-parser:local")
     a=p.parse_args()
     try: print(json.dumps(audit(a.font,a.image),indent=2))
-    except (OSError,ValueError,subprocess.SubprocessError) as e:p.exit(1,str(e)+"\n")
+    except (OSError,ValueError,RuntimeError,subprocess.SubprocessError) as e:p.exit(1,str(e)+"\n")

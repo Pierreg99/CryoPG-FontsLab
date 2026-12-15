@@ -144,3 +144,6 @@ FreeBSD historical phase 030: native generated font PKG accepted in run 49420766
 
 ## Security wave 087-A
 067, 069 and 070 reconciled from PR #14 a94672d8b441dd0fee898ec89d78a2cef1cc6524 Ubuntu jobs 152130541058 and 152130572702: real TTC, native OTS and five-iteration synthetic benchmark. 087 runtime Linux/Python 3.12 wheel lock generation and offline replay candidate; actual lock artifact and committed-lock replay needed. Build/tool/OS dependencies and broader SBOM remain open. 088–090 not promoted.
+
+## Security wave 087-B / 088–090 candidates
+087-A actual wheel lock artifact verified; commit exact Linux runtime hash lock, immutable replay pending. 088 live Docker UID/cgroup/network/readonly/capability/timeout/output probes; 089 deterministic 36-case structural / 8-case isolated mutation smoke; 090 internal threat model. All four phase rows remain OPEN until scope-specific acceptance and remaining requirements are reconciled. No full-security claims.
