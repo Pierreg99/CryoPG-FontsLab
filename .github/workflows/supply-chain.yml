@@ -11,21 +11,24 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          python -m venv .runtime
-          .runtime/bin/python -m pip install .
-          .runtime/bin/python -m pip freeze --all > resolved-dependencies.txt
+          bash security/replay_runtime.sh
           python -m pip install 'cyclonedx-bom>=5,<10'
           cyclonedx-py environment .runtime/bin/python --output-format JSON --output-file sbom.json
-          python -c "import json; d=json.load(open('sbom.json')); assert d['bomFormat']=='CycloneDX' and d['components']"
+          python security/runtime_lock.py sbom sbom.json runtime-wheel-hashes.json .project-wheel/*.whl
       - uses: actions/upload-artifact@v4
         with:
           name: python-dependency-evidence
           path: |
             sbom.json
             resolved-dependencies.txt
+            requirements/runtime-linux-py312.lock
+            runtime-wheel-hashes.json
+            bad-lock.log
           if-no-files-found: error
   parser-container:
+    needs: sbom
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,3 +40,15 @@ jobs:
           PYTHONPATH=tests python -c "from pathlib import Path; from test_sdk import fixture; fixture(Path('isolation-fixture.ttf'))"
           python security/isolated_audit.py isolation-fixture.ttf > isolation-result.json
           python -c "import json; assert json.load(open('isolation-result.json'))['family']=='Cryo Fixture'"
+          python security/probe_isolation.py > isolation-policy.json
+          python security/fuzz_smoke.py > fuzz-smoke.json
+          cat isolation-policy.json
+          cat fuzz-smoke.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parser-security-evidence
+          path: |
+            isolation-result.json
+            isolation-policy.json
+            fuzz-smoke.json
+          if-no-files-found: error

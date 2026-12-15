@@ -64,3 +64,9 @@ Python, Arch, Alpine, Nix, MSI and Android version metadata aligned. All histori
 
 ### Format and security wave
 `cryofont-security sanitize trusted.woff2 clean.ttf --confirm-license` (local native OTS required); generated TTC indexed-face regression and bounded synthetic performance measurements. See [security gates](docs/security.md) and [evidence](docs/evidence-v07.md). New acceptance requires exact CI results.
+
+### Dependency evidence
+Linux/Python 3.12 runtime wheel lock and offline replay candidate: [Security gates](docs/security.md) · [Evidence](docs/evidence-v07.md). Full release SBOM remains open.
+
+### Bounded security wave
+[Threat model / Bedrohungsmodell](docs/threat-model.md) · [Runtime lock](requirements/runtime-linux-py312.lock) · [Security evidence](docs/evidence-v07.md). Linux-only metadata isolation and deterministic mutation smoke candidate; no security certification.
