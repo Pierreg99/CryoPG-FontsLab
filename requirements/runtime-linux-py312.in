@@ -1,0 +1,4 @@
+# Runtime versions observed in v0.7.0 Ubuntu CI. Binary wheels only.
+fonttools[woff]==4.69.1
+brotli==1.2.1
+zopfli==0.4.3

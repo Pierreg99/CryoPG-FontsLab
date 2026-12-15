@@ -11,18 +11,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
-          python -m venv .runtime
-          .runtime/bin/python -m pip install .
-          .runtime/bin/python -m pip freeze --all > resolved-dependencies.txt
+          bash security/replay_runtime.sh
           python -m pip install 'cyclonedx-bom>=5,<10'
           cyclonedx-py environment .runtime/bin/python --output-format JSON --output-file sbom.json
-          python -c "import json; d=json.load(open('sbom.json')); assert d['bomFormat']=='CycloneDX' and d['components']"
+          python security/runtime_lock.py sbom sbom.json runtime-wheel-hashes.json .project-wheel/*.whl
       - uses: actions/upload-artifact@v4
         with:
           name: python-dependency-evidence
           path: |
             sbom.json
             resolved-dependencies.txt
+            requirements/runtime-linux-py312.lock
+            runtime-wheel-hashes.json
+            bad-lock.log
           if-no-files-found: error
   parser-container:
     runs-on: ubuntu-latest

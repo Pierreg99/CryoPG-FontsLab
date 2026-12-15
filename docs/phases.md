@@ -70,10 +70,10 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining or on
 | 064 | Formats | Outline mismatch rejection | SOURCE |
 | 065 | Formats | Local inventory | SOURCE |
 | 066 | Formats | Conversion roundtrip test source | SOURCE |
-| 067 | Formats | TTC fixture test | OPEN |
+| 067 | Formats | TTC fixture test | VERIFIED |
 | 068 | Formats | Subsetting | VERIFIED |
-| 069 | Formats | Font sanitizer | OPEN |
-| 070 | Formats | Performance benchmarks | OPEN |
+| 069 | Formats | Font sanitizer | VERIFIED |
+| 070 | Formats | Performance benchmarks | VERIFIED |
 | 071 | Web/Games | CSS resource export | SOURCE |
 | 072 | Web/Games | Unity resource export | SOURCE |
 | 073 | Web/Games | Unreal resource export | SOURCE |
@@ -141,3 +141,6 @@ FreeBSD historical phase 030: native generated font PKG accepted in run 49420766
 
 ## Format wave candidates
 067 indexed TTC regression, 069 native OTS integration, 070 bounded synthetic benchmark implemented; acceptance pending exact-SHA tests. 089 malformed truncation smoke cases do not constitute full fuzzing. All previously accepted historical gates preserved.
+
+## Security wave 087-A
+067, 069 and 070 reconciled from PR #14 a94672d8b441dd0fee898ec89d78a2cef1cc6524 Ubuntu jobs 152130541058 and 152130572702: real TTC, native OTS and five-iteration synthetic benchmark. 087 runtime Linux/Python 3.12 wheel lock generation and offline replay candidate; actual lock artifact and committed-lock replay needed. Build/tool/OS dependencies and broader SBOM remain open. 088–090 not promoted.
