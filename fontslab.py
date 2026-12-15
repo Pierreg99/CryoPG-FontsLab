@@ -70,6 +70,102 @@ def refresh():
         if result.returncode:
             print("Font cache refresh failed; refresh manually", file=sys.stderr)
 
+WINDOWS_FONT_KEY = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+
+def _windows_font_identity(path):
+    if platform.system()!="Windows":
+        raise ValueError("Windows user font registration requires Windows")
+    from io import BytesIO
+    from fontTools.ttLib import TTFont
+    data,info=inspect_font(path)
+    if info["format"]!="ttf":
+        raise ValueError("The initial Windows registry installer supports TTF only")
+    with TTFont(BytesIO(data),lazy=False) as font:
+        if "glyf" not in font:raise ValueError("TrueType outlines required")
+        full=font["name"].getDebugName(4)
+    if not full or len(full)>180 or any(ord(c)<32 or ord(c)==127 for c in full):
+        raise ValueError("Invalid full font name")
+    local=Path(os.environ["LOCALAPPDATA"])
+    if not local.is_absolute():raise ValueError("Absolute LocalAppData required")
+    root=local/"Microsoft"/"Windows"/"Fonts"
+    for folder in (local,local/"Microsoft",local/"Microsoft"/"Windows",root):
+        if folder.is_symlink() or getattr(folder,"is_junction",lambda:False)():
+            raise ValueError("Linked font directory refused")
+    return data,info,root/name_for(info),full+" (TrueType)"
+
+def _windows_resource(path,add):
+    import ctypes
+    from ctypes import wintypes
+    gdi=ctypes.WinDLL("gdi32",use_last_error=True)
+    fn=gdi.AddFontResourceExW if add else gdi.RemoveFontResourceExW
+    fn.argtypes=[wintypes.LPCWSTR,wintypes.DWORD,ctypes.c_void_p]
+    fn.restype=ctypes.c_int
+    return bool(fn(str(path),0,None))
+
+def _windows_notify():
+    import ctypes
+    from ctypes import wintypes
+    fn=ctypes.WinDLL("user32",use_last_error=True).SendMessageTimeoutW
+    fn.argtypes=[wintypes.HWND,wintypes.UINT,wintypes.WPARAM,wintypes.LPARAM,wintypes.UINT,wintypes.UINT,ctypes.POINTER(ctypes.c_size_t)]
+    fn.restype=ctypes.c_ssize_t
+    result=ctypes.c_size_t()
+    # Broadcast is best effort; applications may require restart.
+    fn(0xffff,0x001d,0,0,2,200,ctypes.byref(result))
+
+def _windows_value(key,name):
+    import winreg
+    try:return winreg.QueryValueEx(key,name)
+    except FileNotFoundError:return None
+
+def windows_install_user(path):
+    data,info,target,name=_windows_font_identity(path)
+    import winreg
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,0,winreg.KEY_QUERY_VALUE|winreg.KEY_SET_VALUE) as key:
+        if _windows_value(key,name) is not None or target.exists() or target.is_symlink():
+            raise FileExistsError("Font registration or file already exists")
+        written=registered=loaded=False
+        try:
+            target.parent.mkdir(parents=True,exist_ok=True)
+            with target.open("xb") as stream:
+                written=True
+                stream.write(data)
+            winreg.SetValueEx(key,name,0,winreg.REG_SZ,str(target))
+            registered=True
+            if not _windows_resource(target,True):
+                raise OSError("GDI rejected font registration")
+            loaded=True
+        except BaseException:
+            if loaded:_windows_resource(target,False)
+            if registered and _windows_value(key,name)==(str(target),winreg.REG_SZ):
+                winreg.DeleteValue(key,name)
+            if written and not target.is_symlink():target.unlink()
+            raise
+    _windows_notify()
+    return target,name
+
+def windows_remove_user(path):
+    data,info,target,name=_windows_font_identity(path)
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,0,winreg.KEY_QUERY_VALUE|winreg.KEY_SET_VALUE) as key:
+        if _windows_value(key,name)!=(str(target),winreg.REG_SZ):
+            raise ValueError("Matching user registration required")
+        if target.is_symlink() or hashlib.sha256(target.read_bytes()).hexdigest()!=info["sha256"]:
+            raise ValueError("Refusing to remove changed or linked font")
+        unloaded=_windows_resource(target,False)
+        if not unloaded:
+            raise OSError("Font resource could not be unloaded; close applications and retry")
+        removed=False
+        try:
+            winreg.DeleteValue(key,name)
+            removed=True
+            target.unlink()
+        except BaseException:
+            if removed:winreg.SetValueEx(key,name,0,winreg.REG_SZ,str(target))
+            if not _windows_resource(target,True):
+                raise RuntimeError("Rollback could not restore GDI resource")
+            raise
+    _windows_notify()
+
 def install(path):
     data, info = inspect_font(path)
     if platform.system() == "Windows":
@@ -115,6 +211,10 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("inspect", "install", "remove"):
         sub.add_parser(command).add_argument("font", type=Path)
+    for command in ("install-user","remove-user"):
+        user=sub.add_parser(command)
+        user.add_argument("font",type=Path)
+        user.add_argument("--confirm",action="store_true",required=True)
     exp = sub.add_parser("export")
     exp.add_argument("target", choices=TARGETS)
     exp.add_argument("font", type=Path)
@@ -128,6 +228,12 @@ def main():
             install(args.font)
         elif args.command == "remove":
             remove(args.font)
+        elif args.command == "install-user":
+            target,name=windows_install_user(args.font)
+            print("User font registered: "+str(target))
+        elif args.command == "remove-user":
+            windows_remove_user(args.font)
+            print("User font removed")
         else:
             export(args.target, args.font, args.output, args.license)
     except (OSError, ValueError) as error:

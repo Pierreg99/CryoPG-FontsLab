@@ -11,3 +11,5 @@ Linux x86-64 / Python 3.12 uses exact runtime versions in `requirements/runtime-
 
 ## Resource isolation candidate (088–090)
 The Linux-only metadata worker has an explicit rejection exit code, bounded attached output (128 KiB), no Docker log retention, time/cleanup controls, read-only mounts, no network/capabilities/IPC and cgroup limits. CI checks the actual guest process state and exercises timeout/output cleanup, then a fixed-seed mutation smoke corpus. The container consumes the checked-in Linux runtime lock; build backend and base image digest are not pinned. See [threat model](threat-model.md). External review, other platforms, conversion/OTS/browser isolation and coverage-guided fuzzing remain open.
+
+Windows explicit user registration is limited to trusted TTF input. File and registry changes are reversible for ordinary tested failures; no crash-atomic transaction or hostile concurrent-user guarantee. Font parsing and GDI rendering are outside Linux metadata sandbox. Require user consent and preserve existing registrations. No claim of production-signature verification.

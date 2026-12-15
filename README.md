@@ -70,3 +70,6 @@ Linux/Python 3.12 runtime wheel lock and offline replay candidate: [Security gat
 
 ### Bounded security wave
 [Threat model / Bedrohungsmodell](docs/threat-model.md) · [Runtime lock](requirements/runtime-linux-py312.lock) · [Security evidence](docs/evidence-v07.md). Linux-only metadata isolation and deterministic mutation smoke candidate; no security certification.
+
+### Windows user font registration (candidate)
+Explicit trusted TTF operations: `cryofont install-user original.ttf --confirm` and `cryofont remove-user original.ttf --confirm`. Existing viewer-based install remains unchanged. [Platform acceptance](docs/platform-acceptance.md).

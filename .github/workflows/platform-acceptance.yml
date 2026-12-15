@@ -1,15 +1,15 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/security-evidence-rpm-v07']
-    paths: ['.github/workflows/platform-acceptance.yml', 'installers/build_native.py', 'tests/acceptance/rpm.sh']
+    branches: ['astra/windows-user-font-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'fontslab.py', 'tests/acceptance/windows_user_font.py']
   workflow_dispatch:
     inputs:
       target:
         description: Target (one at a time)
         required: true
         type: choice
-        options: [windows, android, arch, nix, alpine, freebsd, rpm]
+        options: [windows, android, arch, nix, alpine, freebsd, rpm, windows-font]
 permissions:
   contents: read
 jobs:
@@ -92,9 +92,22 @@ jobs:
           run: sh tests/acceptance/freebsd-env.sh
 
   rpm:
-    if: github.event_name == 'push' || inputs.target == 'rpm'
+    if: inputs.target == 'rpm'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: docker run --rm -e CRYOFONT_DISPOSABLE_RPM_QA=1 -v "$PWD:/source:ro" fedora:43 bash /source/tests/acceptance/rpm.sh
+
+  windows-font:
+    if: github.event_name == 'push' || inputs.target == 'windows-font'
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - run: Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber
+      - run: python tests/acceptance/windows_user_font.py
