@@ -73,3 +73,5 @@ Linux/Python 3.12 runtime wheel lock and offline replay candidate: [Security gat
 
 ### Windows user font registration (candidate)
 Explicit trusted TTF operations: `cryofont install-user original.ttf --confirm` and `cryofont remove-user original.ttf --confirm`. Existing viewer-based install remains unchanged. [Platform acceptance](docs/platform-acceptance.md).
+
+Windows ownership candidate: `cryofont status-user original.ttf`; explicit empty interrupted receipt recovery via `cryofont recover-user original.ttf --confirm`. See [platform acceptance](docs/platform-acceptance.md).

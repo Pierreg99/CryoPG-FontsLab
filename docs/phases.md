@@ -20,7 +20,7 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining or on
 | 014 | Windows | Win10 render test | OPEN |
 | 015 | Windows | Server GUI test | OPEN |
 | 016 | Windows | Server Core strategy | OPEN |
-| 017 | Windows | Per-user registry installer | OPEN |
+| 017 | Windows | Per-user registry installer | VERIFIED |
 | 018 | Windows | MSI build | VERIFIED |
 | 019 | Windows | EXE build | VERIFIED |
 | 020 | Windows | Signed install/remove | OPEN |
@@ -153,3 +153,6 @@ PR #15 a0a59eda28fc1b35509a259eb320872d299e2689: both immutable Linux runtime lo
 
 ## Native desktop wave
 027 verified on 47ca748 job 152140162174 (Fedora 43 generated unsigned font RPM). 017 opt-in Windows HKCU TTF registration, fresh-process GDI glyph bitmap and failure-injection rollback candidate. Exact CI receipt required. Windows Server hosted runner does not prove Windows 10/11 desktop or Server Core compatibility; 013–017/020 remain open pending appropriate scopes. 035–040 remain gated on available macOS/device runners and approvals.
+
+## Windows ownership follow-up
+017 scoped VERIFIED on 7d52287 job 152141814607, Windows Server 2025 Datacenter, HKCU TTF install and GDI render, injected install/remove rollback and absence. Ownership receipt, conflict checks, process persistence and conservative interrupted-receipt recovery candidates added. Actual logon/reboot, Win10/11, Server Core and production signing remain open. 18 VERIFIED / 54 SOURCE / 28 OPEN.

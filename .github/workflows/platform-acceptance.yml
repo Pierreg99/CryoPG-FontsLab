@@ -1,7 +1,7 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/windows-user-font-v07']
+    branches: ['astra/windows-ownership-v07']
     paths: ['.github/workflows/platform-acceptance.yml', 'fontslab.py', 'tests/acceptance/windows_user_font.py']
   workflow_dispatch:
     inputs:
