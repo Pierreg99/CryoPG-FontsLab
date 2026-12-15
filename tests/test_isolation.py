@@ -18,6 +18,7 @@ class IsolationTests(unittest.TestCase):
                 for flag in ["--pull=never","--network=none","--read-only","--cap-drop=ALL","--memory=256m","--memory-swap=256m","--cpus=1","--pids-limit=64","--user=65534:65534","--log-driver=none","--ipc=none"]:
                     self.assertIn(flag,args)
                 self.assertIn("nofile=64:64",args)
+                self.assertNotIn("--rm",args)
 
     @unittest.skipUnless(sys.platform.startswith("linux"),"Linux pipe selector")
     def test_bounded_output_and_timeout(self):
@@ -33,3 +34,15 @@ class IsolationTests(unittest.TestCase):
             with self.assertRaises(subprocess.TimeoutExpired):
                 module.run_container("test-container",["docker"],1)
             self.assertEqual(cleanup.call_args.args[0],["docker","rm","-f","test-container"])
+
+    def test_cleanup_absence_and_failure(self):
+        def result(code,out="",err=""):
+            return subprocess.CompletedProcess([],code,out,err)
+        with patch.object(module.subprocess,"run",side_effect=[result(1,err="already removing"),result(0)]):
+            module.cleanup_container("test-container")
+        with patch.object(module.subprocess,"run",side_effect=[result(1,err="denied"),result(0,"container-id"),result(1,err="denied"),result(0,"container-id")]):
+            with self.assertRaisesRegex(RuntimeError,"cleanup failed"):
+                module.cleanup_container("test-container")
+        with patch.object(module,"read_bounded",return_value=b"ok"),patch.object(module,"cleanup_container") as cleanup:
+            self.assertEqual(module.run_container("test-container",["docker"],1),b"ok")
+            cleanup.assert_called_once_with("test-container")

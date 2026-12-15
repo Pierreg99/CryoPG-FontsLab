@@ -38,22 +38,32 @@ def read_bounded(args,timeout,limit=MAX_OUTPUT):
 
 def container_args(name,path):
     path=Path(path).resolve()
-    return ["docker","run","--rm","--pull=never","--name",name,"--network=none",
+    return ["docker","run","--pull=never","--name",name,"--network=none",
             "--read-only","--cap-drop=ALL","--security-opt=no-new-privileges",
             "--memory=256m","--memory-swap=256m","--cpus=1","--pids-limit=64",
             "--user=65534:65534","--ipc=none","--log-driver=none",
             "--ulimit","nofile=64:64","--ulimit","core=0:0",
             "--mount",f"type=bind,src={path},dst=/input{path.suffix},readonly"]
 
+def cleanup_container(name):
+    # Explicit ownership of cleanup avoids competing with docker run --rm.
+    # A nonzero removal is acceptable only if a successful daemon query
+    # independently confirms the exact container name is absent.
+    last_error=""
+    for _ in range(2):
+        r=subprocess.run(["docker","rm","-f",name],capture_output=True,text=True,timeout=5)
+        if r.returncode==0:return
+        last_error=r.stderr[-512:]
+        q=subprocess.run(["docker","ps","-aq","--filter","name=^/"+name+"$"],capture_output=True,text=True,timeout=5)
+        if q.returncode==0 and not q.stdout.strip():return
+        time.sleep(0.1)
+    raise RuntimeError("Container cleanup failed: "+last_error)
+
 def run_container(name,args,timeout):
     try:
         return read_bounded(args,timeout)
-    except BaseException:
-        # Docker client termination alone does not stop a running container.
-        r=subprocess.run(["docker","rm","-f",name],capture_output=True,timeout=10)
-        if r.returncode and b"no such container" not in r.stderr.lower():
-            raise RuntimeError("Container cleanup failed")
-        raise
+    finally:
+        cleanup_container(name)
 
 def audit(font,image="cryofont-parser:local",timeout=30):
     font=Path(font)
