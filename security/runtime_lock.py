@@ -25,7 +25,7 @@ def pins(path):
 
 def wheel_record(path):
     with zipfile.ZipFile(path) as archive:
-        members=[n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        members=[n for n in archive.namelist() if n.count("/")==1 and n.endswith(".dist-info/METADATA")]
         if len(members)!=1:raise ValueError("Expected exactly one wheel METADATA")
         meta=BytesParser().parsebytes(archive.read(members[0]))
     name=canonical(meta["Name"])
