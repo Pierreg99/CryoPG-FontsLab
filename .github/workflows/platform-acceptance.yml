@@ -1,15 +1,15 @@
 name: Native platform acceptance (staged)
 on:
   push:
-    branches: ['astra/alpine-v07-format-gates']
-    paths: ['.github/workflows/platform-acceptance.yml', 'installers/alpine/**', 'tests/acceptance/alpine.sh', 'pyproject.toml']
+    branches: ['astra/security-evidence-rpm-v07']
+    paths: ['.github/workflows/platform-acceptance.yml', 'installers/build_native.py', 'tests/acceptance/rpm.sh']
   workflow_dispatch:
     inputs:
       target:
         description: Target (one at a time)
         required: true
         type: choice
-        options: [windows, android, arch, nix, alpine, freebsd]
+        options: [windows, android, arch, nix, alpine, freebsd, rpm]
 permissions:
   contents: read
 jobs:
@@ -63,7 +63,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: docker run --rm -v "$PWD:/source:ro" archlinux:base-devel bash /source/tests/acceptance/arch.sh
   alpine:
-    if: github.event_name == 'push' || inputs.target == 'alpine'
+    if: inputs.target == 'alpine'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -90,3 +90,11 @@ jobs:
           usesh: true
           prepare: pkg update
           run: sh tests/acceptance/freebsd-env.sh
+
+  rpm:
+    if: github.event_name == 'push' || inputs.target == 'rpm'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker run --rm -e CRYOFONT_DISPOSABLE_RPM_QA=1 -v "$PWD:/source:ro" fedora:43 bash /source/tests/acceptance/rpm.sh

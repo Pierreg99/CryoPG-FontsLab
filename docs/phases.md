@@ -147,3 +147,6 @@ FreeBSD historical phase 030: native generated font PKG accepted in run 49420766
 
 ## Security wave 087-B / 088–090 candidates
 087-A actual wheel lock artifact verified; commit exact Linux runtime hash lock, immutable replay pending. 088 live Docker UID/cgroup/network/readonly/capability/timeout/output probes; 089 deterministic 36-case structural / 8-case isolated mutation smoke; 090 internal threat model. All four phase rows remain OPEN until scope-specific acceptance and remaining requirements are reconciled. No full-security claims.
+
+## Security checkpoint and desktop wave
+PR #15 a0a59eda28fc1b35509a259eb320872d299e2689: both immutable Linux runtime lock replays and both real Docker policy/fuzz jobs passed. 087 runtime lock/SBOM scoped verified, 088 Linux metadata isolation scoped verified, 089 bounded deterministic mutation smoke scoped verified; retain OPEN rows because build/native dependencies, other processing paths and coverage-guided fuzzing remain outstanding. 090 internal threat review exists; independent audit outstanding. Phase 027 RPM generated font install/discovery/removal candidate now staged. No promotion until actual receipt. Historical 16 VERIFIED/54 SOURCE/30 OPEN preserved.

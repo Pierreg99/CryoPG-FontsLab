@@ -10,3 +10,6 @@ Chromium checks also run in existing Ubuntu PR CI; MSI install/remove and Androi
 
 ## Sequential native wave
 Android API 35 emulator acceptance passed on PR #9 head 90f96c1. The next push-triggered target is Arch only; manual dispatch remains available for other targets. The Arch test builds a package with a locally generated source checksum, installs it inside a disposable container, checks the four CLI entrypoints and removes the package. This is not a signed public package release.
+
+## RPM acceptance (phase 027)
+Staged Fedora 43 disposable-container test builds a locally generated original font RPM, checks RPM digests (not production signature), installs, verifies package ownership and font/license bytes, refreshes fontconfig, removes and checks discovery and package/file absence. No host package changes. Actual success requires the exact CI receipt.
