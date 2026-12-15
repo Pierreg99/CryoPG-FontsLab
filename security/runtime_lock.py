@@ -51,7 +51,8 @@ def build_lock(pinfile,wheelhouse,lockfile,receipt):
 
 def enrich_sbom(sbom,receipt,project_wheel):
     doc=json.loads(Path(sbom).read_text(encoding="utf-8"))
-    rows=json.loads(Path(receipt).read_text(encoding="utf-8"))+[wheel_record(Path(project_wheel))]
+    rows=json.loads(Path(receipt).read_text(encoding="utf-8"))
+    if project_wheel:rows.append(wheel_record(Path(project_wheel)))
     expected={(r["name"],r["version"]):r["sha256"] for r in rows}
     seen=set()
     if doc.get("bomFormat")!="CycloneDX":raise ValueError("Unexpected SBOM format")
@@ -68,7 +69,8 @@ if __name__=="__main__":
     b=sub.add_parser("lock")
     for arg in ("pins","wheelhouse","lockfile","receipt"):b.add_argument(arg)
     s=sub.add_parser("sbom")
-    for arg in ("sbom","receipt","project_wheel"):s.add_argument(arg)
+    for arg in ("sbom","receipt"):s.add_argument(arg)
+    s.add_argument("project_wheel",nargs="?")
     a=p.parse_args()
     if a.cmd=="lock":build_lock(a.pins,a.wheelhouse,a.lockfile,a.receipt)
     else:enrich_sbom(a.sbom,a.receipt,a.project_wheel)

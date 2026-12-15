@@ -156,3 +156,6 @@ PR #15 a0a59eda28fc1b35509a259eb320872d299e2689: both immutable Linux runtime lo
 
 ## Windows ownership follow-up
 017 scoped VERIFIED on 7d52287 job 152141814607, Windows Server 2025 Datacenter, HKCU TTF install and GDI render, injected install/remove rollback and absence. Ownership receipt, conflict checks, process persistence and conservative interrupted-receipt recovery candidates added. Actual logon/reboot, Win10/11, Server Core and production signing remain open. 18 VERIFIED / 54 SOURCE / 28 OPEN.
+
+## Build security candidate
+PR #18 ownership receipt and process persistence verified; phase 017 preserved. 087 build backend hash replay, separate build SBOM and two clean wheel comparisons added. 089 Python line-transition coverage-guided campaign and deterministic replay candidate. These rows remain OPEN pending actual receipts and broader scope. 088 metadata policy and historical bounded fuzz receipts preserved. 090 independent audit open.

@@ -11,15 +11,22 @@ jobs:
         with:
           python-version: '3.12'
       - run: |
+          bash security/replay_build.sh
           bash security/replay_runtime.sh
           python -m pip install 'cyclonedx-bom>=5,<10'
           cyclonedx-py environment .runtime/bin/python --output-format JSON --output-file sbom.json
           python security/runtime_lock.py sbom sbom.json runtime-wheel-hashes.json .project-wheel/*.whl
+          cyclonedx-py environment .build-env-a/bin/python --output-format JSON --output-file build-sbom.json
+          python security/runtime_lock.py sbom build-sbom.json build-wheel-hashes.json
       - uses: actions/upload-artifact@v4
         with:
           name: python-dependency-evidence
           path: |
             sbom.json
+            build-sbom.json
+            build-replay.json
+            build-wheel-hashes.json
+            requirements/build-linux-py312.lock
             resolved-dependencies.txt
             requirements/runtime-linux-py312.lock
             runtime-wheel-hashes.json
@@ -44,6 +51,8 @@ jobs:
           python security/fuzz_smoke.py > fuzz-smoke.json
           cat isolation-policy.json
           cat fuzz-smoke.json
+          python security/run_coverage_fuzz.py > coverage-fuzz.json
+          cat coverage-fuzz.json
       - uses: actions/upload-artifact@v4
         with:
           name: parser-security-evidence
@@ -51,4 +60,5 @@ jobs:
             isolation-result.json
             isolation-policy.json
             fuzz-smoke.json
+            coverage-fuzz.json
           if-no-files-found: error
