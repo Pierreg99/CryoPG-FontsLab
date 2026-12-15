@@ -13,3 +13,6 @@ Android API 35 emulator acceptance passed on PR #9 head 90f96c1. The next push-t
 
 ## RPM acceptance (phase 027)
 Staged Fedora 43 disposable-container test builds a locally generated original font RPM, checks RPM digests (not production signature), installs, verifies package ownership and font/license bytes, refreshes fontconfig, removes and checks discovery and package/file absence. No host package changes. Actual success requires the exact CI receipt.
+
+## Windows user font candidate
+`cryofont install-user original.ttf --confirm` and `cryofont remove-user original.ttf --confirm` are explicit TTF-only Windows user operations. Preserve old `install` viewer behavior. HKCU font key, LocalAppData font directory, hash-bound filename and no overwrite. New CI generates an original font, verifies fresh-process GDI glyph rasterization, injects registration and file deletion failures to check rollback, and verifies registry/file removal. No HKLM changes or automatic elevation. A hosted Windows Server runner is not evidence for Windows 10/11 or physical devices. Not production signing or MSI transaction rollback.

@@ -30,7 +30,7 @@ SOURCE = code/docs present; not a passed acceptance test. OPEN = remaining or on
 | 024 | Linux/BSD | DEB builder | SOURCE |
 | 025 | Linux/BSD | RPM builder | SOURCE |
 | 026 | Linux/BSD | DEB package acceptance | VERIFIED |
-| 027 | Linux/BSD | RPM package acceptance | OPEN |
+| 027 | Linux/BSD | RPM package acceptance | VERIFIED |
 | 028 | Linux/BSD | Arch package | VERIFIED |
 | 029 | Linux/BSD | Alpine/Nix packages | VERIFIED |
 | 030 | Linux/BSD | BSD package and acceptance | VERIFIED |
@@ -150,3 +150,6 @@ FreeBSD historical phase 030: native generated font PKG accepted in run 49420766
 
 ## Security checkpoint and desktop wave
 PR #15 a0a59eda28fc1b35509a259eb320872d299e2689: both immutable Linux runtime lock replays and both real Docker policy/fuzz jobs passed. 087 runtime lock/SBOM scoped verified, 088 Linux metadata isolation scoped verified, 089 bounded deterministic mutation smoke scoped verified; retain OPEN rows because build/native dependencies, other processing paths and coverage-guided fuzzing remain outstanding. 090 internal threat review exists; independent audit outstanding. Phase 027 RPM generated font install/discovery/removal candidate now staged. No promotion until actual receipt. Historical 16 VERIFIED/54 SOURCE/30 OPEN preserved.
+
+## Native desktop wave
+027 verified on 47ca748 job 152140162174 (Fedora 43 generated unsigned font RPM). 017 opt-in Windows HKCU TTF registration, fresh-process GDI glyph bitmap and failure-injection rollback candidate. Exact CI receipt required. Windows Server hosted runner does not prove Windows 10/11 desktop or Server Core compatibility; 013–017/020 remain open pending appropriate scopes. 035–040 remain gated on available macOS/device runners and approvals.
