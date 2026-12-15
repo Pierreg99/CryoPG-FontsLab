@@ -71,6 +71,24 @@ def refresh():
             print("Font cache refresh failed; refresh manually", file=sys.stderr)
 
 WINDOWS_FONT_KEY = r"Software\Microsoft\Windows NT\CurrentVersion\Fonts"
+WINDOWS_OWNER_KEY = r"Software\CryoPG\FontsLab\FontOwnership"
+
+def _windows_link(path):
+    try:
+        info=path.lstat()
+    except FileNotFoundError:
+        return False
+    return path.is_symlink() or bool(getattr(info,"st_file_attributes",0)&0x400)
+
+def _windows_owned_file(target,info):
+    if _windows_link(target):return False
+    try:
+        st=target.stat()
+        if not target.is_file() or st.st_nlink!=1 or st.st_size!=info["bytes"]:return False
+        with target.open("rb") as stream:
+            data=stream.read(MAX_BYTES+1)
+        return len(data)==info["bytes"] and hashlib.sha256(data).hexdigest()==info["sha256"]
+    except FileNotFoundError:return False
 
 def _windows_font_identity(path):
     if platform.system()!="Windows":
@@ -89,7 +107,7 @@ def _windows_font_identity(path):
     if not local.is_absolute():raise ValueError("Absolute LocalAppData required")
     root=local/"Microsoft"/"Windows"/"Fonts"
     for folder in (local,local/"Microsoft",local/"Microsoft"/"Windows",root):
-        if folder.is_symlink() or getattr(folder,"is_junction",lambda:False)():
+        if _windows_link(folder):
             raise ValueError("Linked font directory refused")
     return data,info,root/name_for(info),full+" (TrueType)"
 
@@ -117,28 +135,125 @@ def _windows_value(key,name):
     try:return winreg.QueryValueEx(key,name)
     except FileNotFoundError:return None
 
+def _windows_read(root,key_path,name):
+    import winreg
+    try:
+        with winreg.OpenKey(root,key_path,0,winreg.KEY_QUERY_VALUE) as key:
+            return _windows_value(key,name)
+    except FileNotFoundError:return None
+
+def _windows_receipt(info,target,name,state):
+    return {"schema":"cryofont.windows-owner.v1","sha256":info["sha256"],
+            "path":str(target),"name":name,"state":state}
+
+def _windows_owner(info,target,name):
+    import winreg
+    value=_windows_read(winreg.HKEY_CURRENT_USER,WINDOWS_OWNER_KEY,info["sha256"])
+    if value is None:return None
+    if value[1]!=winreg.REG_SZ or not isinstance(value[0],str) or len(value[0])>8192:
+        raise ValueError("Invalid ownership receipt")
+    try:record=json.loads(value[0])
+    except ValueError as exc:raise ValueError("Invalid ownership receipt") from exc
+    if not isinstance(record,dict) or record.get("state") not in ("installing","installed","removing") or record!=_windows_receipt(info,target,name,record["state"]):
+        raise ValueError("Ownership receipt does not match font")
+    return record["state"]
+
+def _windows_set_owner(info,target,name,state):
+    import winreg
+    with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,WINDOWS_OWNER_KEY,0,winreg.KEY_SET_VALUE) as key:
+        winreg.SetValueEx(key,info["sha256"],0,winreg.REG_SZ,json.dumps(_windows_receipt(info,target,name,state),sort_keys=True))
+        winreg.FlushKey(key)
+
+def _windows_clear_owner(info):
+    import winreg
+    with winreg.OpenKey(winreg.HKEY_CURRENT_USER,WINDOWS_OWNER_KEY,0,winreg.KEY_SET_VALUE) as key:
+        winreg.DeleteValue(key,info["sha256"])
+        winreg.FlushKey(key)
+
+def _windows_check_aliases(target,name,allow_own=False):
+    """Refuse machine-wide name collisions and other references to the target."""
+    import winreg
+    import ntpath
+    def norm(s):return ntpath.normcase(ntpath.normpath(os.path.expandvars(s)))
+    for root in (winreg.HKEY_CURRENT_USER,winreg.HKEY_LOCAL_MACHINE):
+        try:key=winreg.OpenKey(root,WINDOWS_FONT_KEY,0,winreg.KEY_QUERY_VALUE)
+        except FileNotFoundError:continue
+        with key:
+            for index in range(winreg.QueryInfoKey(key)[1]):
+                label,value,kind=winreg.EnumValue(key,index)
+                if root==winreg.HKEY_CURRENT_USER and allow_own and label.casefold()==name.casefold() and (value,kind)==(str(target),winreg.REG_SZ):
+                    continue
+                if label.casefold()==name.casefold() or (isinstance(value,str) and (norm(value)==norm(str(target)) or norm(ntpath.basename(value))==norm(target.name))):
+                    raise ValueError("Conflicting font registration; refusing modification")
+
+def windows_status_user(path):
+    data,info,target,name=_windows_font_identity(path)
+    import winreg
+    state=_windows_owner(info,target,name)
+    value=_windows_read(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,name)
+    present=target.exists() or _windows_link(target)
+    matched=_windows_owned_file(target,info)
+    registry_ok=value==(str(target),winreg.REG_SZ)
+    if state=="installed" and matched and registry_ok:
+        status="owned"
+    elif state in ("installing","removing"):
+        status="interrupted"
+    elif state is None and not present and value is None:
+        status="absent"
+    else:
+        status="conflict"
+    return {"status":status,"receipt":state,"file_present":present,"file_matches":matched,
+            "registry_matches":registry_ok,"sha256":info["sha256"]}
+
+def windows_recover_user(path):
+    """Only clear an interrupted receipt with independently absent resources."""
+    data,info,target,name=_windows_font_identity(path)
+    import winreg
+    if _windows_owner(info,target,name) not in ("installing","removing"):
+        raise ValueError("No interrupted ownership receipt")
+    _windows_check_aliases(target,name)
+    if target.exists() or _windows_link(target) or _windows_read(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,name) is not None:
+        raise ValueError("Interrupted installation has resources; manual review required")
+    _windows_clear_owner(info)
+
 def windows_install_user(path):
     data,info,target,name=_windows_font_identity(path)
     import winreg
     with winreg.CreateKeyEx(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,0,winreg.KEY_QUERY_VALUE|winreg.KEY_SET_VALUE) as key:
-        if _windows_value(key,name) is not None or target.exists() or target.is_symlink():
-            raise FileExistsError("Font registration or file already exists")
+        if _windows_owner(info,target,name) is not None or _windows_value(key,name) is not None or target.exists() or _windows_link(target):
+            raise FileExistsError("Font registration, ownership receipt or file already exists")
+        _windows_check_aliases(target,name)
+        _windows_set_owner(info,target,name,"installing")
         written=registered=loaded=False
         try:
             target.parent.mkdir(parents=True,exist_ok=True)
             with target.open("xb") as stream:
                 written=True
                 stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            if _windows_value(key,name) is not None:raise FileExistsError("Font registration appeared")
             winreg.SetValueEx(key,name,0,winreg.REG_SZ,str(target))
             registered=True
+            winreg.FlushKey(key)
             if not _windows_resource(target,True):
                 raise OSError("GDI rejected font registration")
             loaded=True
+            _windows_set_owner(info,target,name,"installed")
         except BaseException:
-            if loaded:_windows_resource(target,False)
-            if registered and _windows_value(key,name)==(str(target),winreg.REG_SZ):
+            if loaded and not _windows_resource(target,False):
+                raise RuntimeError("Rollback could not unload GDI resource")
+            if registered:
+                if _windows_value(key,name)!=(str(target),winreg.REG_SZ):
+                    raise RuntimeError("Registry changed during rollback")
                 winreg.DeleteValue(key,name)
-            if written and not target.is_symlink():target.unlink()
+                winreg.FlushKey(key)
+            if written:
+                if not _windows_owned_file(target,info):
+                    raise RuntimeError("Font file requires manual rollback review")
+                target.unlink()
+            if not target.exists() and not _windows_link(target) and _windows_value(key,name) is None:
+                _windows_clear_owner(info)
             raise
     _windows_notify()
     return target,name
@@ -146,24 +261,33 @@ def windows_install_user(path):
 def windows_remove_user(path):
     data,info,target,name=_windows_font_identity(path)
     import winreg
+    if _windows_owner(info,target,name)!="installed":
+        raise ValueError("Matching installed ownership receipt required; legacy fonts require manual removal")
     with winreg.OpenKey(winreg.HKEY_CURRENT_USER,WINDOWS_FONT_KEY,0,winreg.KEY_QUERY_VALUE|winreg.KEY_SET_VALUE) as key:
         if _windows_value(key,name)!=(str(target),winreg.REG_SZ):
             raise ValueError("Matching user registration required")
-        if target.is_symlink() or hashlib.sha256(target.read_bytes()).hexdigest()!=info["sha256"]:
-            raise ValueError("Refusing to remove changed or linked font")
-        unloaded=_windows_resource(target,False)
-        if not unloaded:
+        if not _windows_owned_file(target,info):
+            raise ValueError("Refusing to remove changed, linked or unowned font")
+        _windows_check_aliases(target,name,allow_own=True)
+        _windows_set_owner(info,target,name,"removing")
+        if not _windows_resource(target,False):
+            _windows_set_owner(info,target,name,"installed")
             raise OSError("Font resource could not be unloaded; close applications and retry")
         removed=False
         try:
+            if _windows_value(key,name)!=(str(target),winreg.REG_SZ) or not _windows_owned_file(target,info):
+                raise ValueError("Font registration changed before removal")
             winreg.DeleteValue(key,name)
             removed=True
+            winreg.FlushKey(key)
             target.unlink()
         except BaseException:
-            if removed:winreg.SetValueEx(key,name,0,winreg.REG_SZ,str(target))
+            if removed:winreg.SetValueEx(key,name,0,winreg.REG_SZ,str(target));winreg.FlushKey(key)
             if not _windows_resource(target,True):
                 raise RuntimeError("Rollback could not restore GDI resource")
+            _windows_set_owner(info,target,name,"installed")
             raise
+        _windows_clear_owner(info)
     _windows_notify()
 
 def install(path):
@@ -211,10 +335,11 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("inspect", "install", "remove"):
         sub.add_parser(command).add_argument("font", type=Path)
-    for command in ("install-user","remove-user"):
+    for command in ("install-user","remove-user","recover-user"):
         user=sub.add_parser(command)
         user.add_argument("font",type=Path)
         user.add_argument("--confirm",action="store_true",required=True)
+    sub.add_parser("status-user").add_argument("font",type=Path)
     exp = sub.add_parser("export")
     exp.add_argument("target", choices=TARGETS)
     exp.add_argument("font", type=Path)
@@ -234,9 +359,14 @@ def main():
         elif args.command == "remove-user":
             windows_remove_user(args.font)
             print("User font removed")
+        elif args.command == "status-user":
+            print(json.dumps(windows_status_user(args.font),indent=2))
+        elif args.command == "recover-user":
+            windows_recover_user(args.font)
+            print("Empty interrupted receipt cleared")
         else:
             export(args.target, args.font, args.output, args.license)
-    except (OSError, ValueError) as error:
+    except (OSError, ValueError, RuntimeError) as error:
         parser.exit(1, str(error) + "\n")
 
 if __name__ == "__main__":

@@ -11,8 +11,8 @@ python -m pip --isolated download --only-binary=:all: --no-deps --require-hashes
 python security/runtime_lock.py lock "$pins" .wheelhouse "$lock" runtime-wheel-hashes.json
 python -m venv .runtime
 .runtime/bin/python -m pip --isolated install --no-index --find-links .wheelhouse --require-hashes -r "$lock"
-# Build tooling is not covered by the runtime lock. Keep the distinction explicit.
-python -m pip wheel --no-deps . -w .project-wheel
+test $(find .project-wheel -maxdepth 1 -name '*.whl' | wc -l) -eq 1
+# Wheel is produced by the separately hash-locked build replay.
 .runtime/bin/python -m pip --isolated install --no-index --no-deps .project-wheel/*.whl
 .runtime/bin/python -m pip check
 .runtime/bin/python -m pip freeze --all > resolved-dependencies.txt

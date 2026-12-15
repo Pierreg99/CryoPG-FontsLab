@@ -2,6 +2,7 @@
 import ctypes as C
 from ctypes import wintypes as W
 import hashlib
+import json
 import os
 from pathlib import Path
 import platform
@@ -66,19 +67,52 @@ with tempfile.TemporaryDirectory() as tmp:
     generate({"family":family,"glyphs":[{"codepoint":65,"advance":600,"commands":[["M",0,0],["L",300,700],["L",600,0],["Z"]]}]},path)
     data,info,target,name=lab._windows_font_identity(path)
     assert not target.exists() and value(name) is None
+    assert lab.windows_status_user(path)["status"]=="absent"
+    lab._windows_set_owner(info,target,name,"installing")
+    assert lab.windows_status_user(path)["status"]=="interrupted"
+    target.parent.mkdir(parents=True,exist_ok=True)
+    target.write_bytes(data)
+    try:lab.windows_recover_user(path)
+    except ValueError:pass
+    else:raise AssertionError("Recovery removed or accepted existing resource")
+    assert target.read_bytes()==data
+    target.unlink()
+    lab.windows_recover_user(path)
+    assert lab.windows_status_user(path)["status"]=="absent"
+    print("Interrupted receipt recovery and nonempty refusal passed")
     # Exercise rollback after a real file and registry write, with GDI failure injected.
     with patch.object(lab,"_windows_resource",return_value=False):
         try:lab.windows_install_user(path)
         except OSError:pass
         else:raise AssertionError("Injected failure not propagated")
     assert not target.exists() and value(name) is None
+    assert lab.windows_status_user(path)["status"]=="absent"
     print("Injected registration failure rollback passed")
     try:
-        lab.windows_install_user(path)
+        subprocess.run([sys.executable,"-m","fontslab","install-user",str(path),"--confirm"],check=True,timeout=30)
+        state=json.loads(subprocess.check_output([sys.executable,"-m","fontslab","status-user",str(path)],text=True,timeout=30))
+        assert state["status"]=="owned" and state["receipt"]=="installed"
         assert target.read_bytes()==data and value(name)==(str(target),winreg.REG_SZ)
         try:lab.windows_install_user(path)
         except FileExistsError:pass
         else:raise AssertionError("Duplicate registration accepted")
+        alias=name+" QA alias"
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER,lab.WINDOWS_FONT_KEY,0,winreg.KEY_SET_VALUE) as key:
+            winreg.SetValueEx(key,alias,0,winreg.REG_SZ,str(target))
+            try:
+                try:lab.windows_remove_user(path)
+                except ValueError:pass
+                else:raise AssertionError("Alias removal accepted")
+                assert target.read_bytes()==data and value(name)==(str(target),winreg.REG_SZ)
+            finally:winreg.DeleteValue(key,alias)
+        lab._windows_clear_owner(info)
+        try:
+            try:lab.windows_remove_user(path)
+            except ValueError:pass
+            else:raise AssertionError("Unowned removal accepted")
+            assert target.read_bytes()==data and value(name)==(str(target),winreg.REG_SZ)
+        finally:lab._windows_set_owner(info,target,name,"installed")
+        print("Fresh-process persistent receipt, alias and unowned removal refusal passed")
         # Fresh process avoids a font-enumeration cache false positive.
         subprocess.run([sys.executable,__file__,"render",family],check=True,timeout=30)
         # Inject file deletion failure; real registry and GDI state must be restored.
@@ -92,8 +126,10 @@ with tempfile.TemporaryDirectory() as tmp:
             else:raise AssertionError("Injected remove failure not propagated")
         assert target.read_bytes()==data and value(name)==(str(target),winreg.REG_SZ)
         subprocess.run([sys.executable,__file__,"render",family],check=True,timeout=30)
+        assert lab.windows_status_user(path)["status"]=="owned"
         print("Injected removal failure rollback passed")
     finally:
         if value(name)==(str(target),winreg.REG_SZ):lab.windows_remove_user(path)
     assert not target.exists() and value(name) is None
-    print("Windows HKCU font install, GDI rendering, rollback and removal passed")
+    assert lab.windows_status_user(path)["status"]=="absent"
+    print("Windows HKCU ownership, process persistence, rendering, rollback and removal passed")
